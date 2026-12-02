@@ -1,0 +1,23 @@
+# Build directories
+build/
+build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+build.ninja
+.ninja_deps
+.ninja_log
+
+# IDE / OS
+.vscode/
+.vs/
+*.user
+.DS_Store
+Thumbs.db
+
+# Packaging outputs
+dist/
+*.zip
+*.exe
+*.msi
