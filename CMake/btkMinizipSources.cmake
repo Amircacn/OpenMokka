@@ -25,9 +25,9 @@ SET(BTK_MINIZIP_SRCS
     )
 
 # File to support directly a QIODevice with the unzip functions
-IF(QT4_FOUND)
+IF(QT4_FOUND OR Qt6_FOUND)
   SET(BTK_MINIZIP_SRCS
       ${BTK_MINIZIP_SRCS}
       "${BTK_SOURCE_DIR}/Utilities/zlib/contrib/minizip/btk_ioapi_qiodevice.cpp"
       )
-ENDIF(QT4_FOUND)
+ENDIF()

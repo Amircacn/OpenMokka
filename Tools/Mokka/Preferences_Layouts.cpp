@@ -65,10 +65,10 @@ LayoutsTableWidget::LayoutsTableWidget(QWidget* parent)
   header->setVisible(false);
   // Horizontal header
   header = this->horizontalHeader();
-  header->setMovable(false);
+  header->setSectionsMovable(false);
   header->resizeSection(1, 25);
-  header->setResizeMode(1, QHeaderView::Fixed);
-  header->setResizeMode(0, QHeaderView::Stretch);
+  header->setSectionResizeMode(1, QHeaderView::Fixed);
+  header->setSectionResizeMode(0, QHeaderView::Stretch);
   header->setVisible(false);
   
   connect(this, SIGNAL(cellChanged(int,int)), this, SLOT(updateLayout(int, int)));

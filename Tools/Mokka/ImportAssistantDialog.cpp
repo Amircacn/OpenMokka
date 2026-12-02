@@ -50,10 +50,10 @@ ImportAssistantDialog::ImportAssistantDialog(QWidget* parent)
   firstFrameRadioButtonGroup->addButton(this->keepAllFrameRadioButton);
   firstFrameRadioButtonGroup->addButton(this->keepHighestFirstFrameRadioButton);
   
-  this->videoFileTableWidget->horizontalHeader()->setResizeMode(QHeaderView::Stretch);
-  this->videoFileTableWidget->horizontalHeader()->setResizeMode(1, QHeaderView::Fixed);
+  this->videoFileTableWidget->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+  this->videoFileTableWidget->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Fixed);
   this->videoFileTableWidget->horizontalHeader()->resizeSection(1, 24);
-  this->videoFileTableWidget->horizontalHeader()->setResizeMode(2, QHeaderView::Fixed);
+  this->videoFileTableWidget->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Fixed);
   this->videoFileTableWidget->horizontalHeader()->resizeSection(2, 24);
   
   this->m_OpenFileIcon = QIcon(QString::fromUtf8(":/Resources/Images/folder.png"));
@@ -125,23 +125,23 @@ QStringList ImportAssistantDialog::filenames() const
   QStringList files;
   if (acquisitionSystemComboBox->currentIndex() == 0) // Motion
   {
-    files << this->motionTrajectoryLineEdit->text().split(",", QString::SkipEmptyParts)
-          << this->motionAnalogLineEdit->text().split(",", QString::SkipEmptyParts)
-          << this->motionForcePlatformLineEdit->text().split(",", QString::SkipEmptyParts)
-          << this->motionOrthoTrakLineEdit->text().split(",", QString::SkipEmptyParts);
+    files << this->motionTrajectoryLineEdit->text().split(",", Qt::SkipEmptyParts)
+          << this->motionAnalogLineEdit->text().split(",", Qt::SkipEmptyParts)
+          << this->motionForcePlatformLineEdit->text().split(",", Qt::SkipEmptyParts)
+          << this->motionOrthoTrakLineEdit->text().split(",", Qt::SkipEmptyParts);
   }
   else if (acquisitionSystemComboBox->currentIndex() == 1) // Elite
   {
-    files << this->eliteTrajectoryLineEdit->text().split(",", QString::SkipEmptyParts)
-          << this->eliteForcePlatformLineEdit->text().split(",", QString::SkipEmptyParts)
-          << this->eliteEMGLineEdit->text().split(",", QString::SkipEmptyParts)
-          << this->eliteAngleLineEdit->text().split(",", QString::SkipEmptyParts)
-          << this->eliteMomentLineEdit->text().split(",", QString::SkipEmptyParts)
-          << this->elitePowerLineEdit->text().split(",", QString::SkipEmptyParts);
+    files << this->eliteTrajectoryLineEdit->text().split(",", Qt::SkipEmptyParts)
+          << this->eliteForcePlatformLineEdit->text().split(",", Qt::SkipEmptyParts)
+          << this->eliteEMGLineEdit->text().split(",", Qt::SkipEmptyParts)
+          << this->eliteAngleLineEdit->text().split(",", Qt::SkipEmptyParts)
+          << this->eliteMomentLineEdit->text().split(",", Qt::SkipEmptyParts)
+          << this->elitePowerLineEdit->text().split(",", Qt::SkipEmptyParts);
   }
   else if (acquisitionSystemComboBox->currentIndex() == 2) // AMTI
   {
-    files << this->amtiForceMomentLineEdit->text().split(",", QString::SkipEmptyParts);
+    files << this->amtiForceMomentLineEdit->text().split(",", Qt::SkipEmptyParts);
   }
   else
   {

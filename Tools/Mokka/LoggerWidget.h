@@ -58,7 +58,7 @@ public:
   static QStandardItemModel* model();
   static void redirectCout(const QString& id = LOGGER_EXTERNAL_MESSAGE_ID);
   static void redirectCerr(const QString& id = LOGGER_EXTERNAL_MESSAGE_ID);
-  static void messageHandler(QtMsgType type, const char* msg);
+  static void messageHandler(QtMsgType type, const QMessageLogContext& context, const QString& msg);
   
   static const QIcon& infoIcon();
   static const QIcon& warningIcon();
@@ -147,18 +147,16 @@ public:
 class LoggerStreambuf : public std::streambuf
 {
 public:
-  LoggerStreambuf(void (*output)(const char* msg, ...), const QString& id)
-  : m_Id(id), m_Message()
-  {
-    this->mp_Output = output;
-  };
+  LoggerStreambuf(bool isError, const QString& id)
+  : m_IsError(isError), m_Id(id), m_Message()
+  {};
 
 protected:
   inline virtual std::streamsize xsputn(const char* s, std::streamsize n); 
   inline virtual int overflow(int c = EOF);
 
 private:
-  void (*mp_Output)(const char * msg, ...);
+  bool m_IsError;
   QString m_Id;
   QString m_Message;
 };
@@ -166,14 +164,14 @@ private:
 class LoggerCoutToDebug : public LoggerStreambuf
 {
 public:
-  LoggerCoutToDebug(const QString& id) : LoggerStreambuf(&qDebug, id)
+  LoggerCoutToDebug(const QString& id) : LoggerStreambuf(false, id)
   {};
 };
 
 class LoggerCerrToWarn : public LoggerStreambuf
 {
 public:
-  LoggerCerrToWarn(const QString& id) : LoggerStreambuf(&qWarning, id)
+  LoggerCerrToWarn(const QString& id) : LoggerStreambuf(true, id)
   {};
 };
 
@@ -181,7 +179,7 @@ public:
 
 std::streamsize LoggerStreambuf::xsputn(const char* s, std::streamsize n) 
 {
-  this->m_Message.append(s);
+  this->m_Message.append(QString::fromLocal8Bit(s, static_cast<int>(n)));
   return n;
 };
 
@@ -189,7 +187,10 @@ int LoggerStreambuf::overflow(int c)
 {
   if (c == 10) // New line
   {
-    (*this->mp_Output)("%s%s",  qPrintable(this->m_Id), qPrintable(this->m_Message));
+    if (this->m_IsError)
+      qWarning("%s%s", qPrintable(this->m_Id), qPrintable(this->m_Message));
+    else
+      qDebug("%s%s", qPrintable(this->m_Id), qPrintable(this->m_Message));
     this->m_Message.clear();
   }
   else

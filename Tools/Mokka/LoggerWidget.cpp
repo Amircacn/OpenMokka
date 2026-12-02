@@ -58,9 +58,9 @@ void LoggerWidget::redirectCerr(const QString& id)
   static LoggerCerrRediction logCout(id);
 };
 
-void LoggerWidget::messageHandler(QtMsgType type, const char* msg)
+void LoggerWidget::messageHandler(QtMsgType type, const QMessageLogContext& /*context*/, const QString& msg)
 {
-  QString msgDetail = QString::fromLocal8Bit(msg);
+  QString msgDetail = msg;
   bool internalMessage = true;
   int lenId = static_cast<int>(strlen(LOGGER_EXTERNAL_MESSAGE_ID));
   if (msgDetail.left(lenId).compare(LOGGER_EXTERNAL_MESSAGE_ID) == 0)
@@ -259,7 +259,7 @@ void LoggerItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& op
   else
   {
     QVariant value = index.data(Qt::BackgroundRole);
-    if (qVariantCanConvert<QBrush>(value))
+    if (value.canConvert<QBrush>())
     {
       QPointF oldBO = painter->brushOrigin();
       painter->setBrushOrigin(option.rect.topLeft());
@@ -295,7 +295,7 @@ void LoggerItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& op
   painter->setFont(f);
   painter->drawText(rect, Qt::AlignLeft, msgDateTime.toString());
   QFontMetrics fm(painter->font());
-  int offsetX = fm.width(msgDateTime.toString());
+  int offsetX = fm.horizontalAdvance(msgDateTime.toString());
   painter->translate(offsetX + 3*padding, 0); rect.setWidth(rect.width() - offsetX - 3*padding);
   // Draw the possible error message
   if (msgError.isValid())
@@ -327,7 +327,7 @@ QSize LoggerItemDelegate::sizeHint(const QStyleOptionViewItem &option, const QMo
     QListView* p = static_cast<QListView*>(this->parent());
     QFont f = p->font(); f.setBold(true);
     QFontMetrics fmBold(f);
-    float rw = float(p->viewport()->size().width() - fmBold.width("yyyy-MM-dd hh:mm:ss") - 31);
+    float rw = float(p->viewport()->size().width() - fmBold.horizontalAdvance("yyyy-MM-dd hh:mm:ss") - 31);
     int height = 0;
     if (msgError.isValid())
       height = fmBold.boundingRect(QRect(0,0,rw,9999), Qt::AlignLeft | Qt::TextWordWrap, msgError.toString()).height();// qCeil(fmErr.width(msgError.toString()) / rw); // padding-bottom

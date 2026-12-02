@@ -39,6 +39,9 @@
 #include "LoggerWidget.h"
 
 #include <QApplication>
+#include <QSurfaceFormat>
+#include <QVTKOpenGLNativeWidget.h>
+#include <QTimer>
 
 #if defined(_MSC_VER)
   #include <windows.h> // For WinMain
@@ -135,8 +138,9 @@ int main(int argc, char *argv[])
   
   LoggerWidget::redirectCout();
   LoggerWidget::redirectCerr();
-  qInstallMsgHandler(LoggerWidget::messageHandler);
-  
+  qInstallMessageHandler(LoggerWidget::messageHandler);
+
+  QSurfaceFormat::setDefaultFormat(QVTKOpenGLNativeWidget::defaultFormat());
   QApplication app(argc, argv);
   QCoreApplication::setApplicationName("Mokka");
   LOG_INFO(QObject::tr("Starting Mokka.")); // The QApplication must be created before this line ("QPixmap: Must construct a QApplication before a QPaintDevice").

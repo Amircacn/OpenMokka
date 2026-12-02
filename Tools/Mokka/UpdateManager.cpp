@@ -85,7 +85,7 @@ UpdateManager::UpdateManager(const QString& currentApplicationVersion, const QSt
   d->mp_Controller = new UpdateController(currentApplicationVersion, applicationUpdateURL);
   d->mp_Controller->moveToThread(d->mp_Thread);
 #ifdef Q_OS_WIN
-  if (QSysInfo::windowsVersion() >= QSysInfo::WV_VISTA)
+  if (true)
     d->m_SeparatedUpdaterWithPrivileges = true;
 #endif
   
@@ -376,9 +376,9 @@ int UpdateManager::launchExternalUpdater(const QString& execPath, const QString&
   std::string f = execPath.toStdString();
   std::string p = params.toStdString();
 
-  SHELLEXECUTEINFO execInfo;
-  memset(&execInfo, 0, sizeof(SHELLEXECUTEINFO));
-  execInfo.cbSize = sizeof(SHELLEXECUTEINFO);
+  SHELLEXECUTEINFOA execInfo;
+  memset(&execInfo, 0, sizeof(SHELLEXECUTEINFOA));
+  execInfo.cbSize = sizeof(SHELLEXECUTEINFOA);
   execInfo.fMask = SEE_MASK_NOASYNC;
   execInfo.hwnd = NULL;
   execInfo.lpFile = (!f.empty() ? f.c_str() : NULL);
@@ -388,7 +388,7 @@ int UpdateManager::launchExternalUpdater(const QString& execPath, const QString&
   execInfo.nShow = SW_SHOW;
   execInfo.hInstApp = NULL;
 
-  if (ShellExecuteEx(&execInfo) == FALSE)
+  if (ShellExecuteExA(&execInfo) == FALSE)
     return -1;
 #endif
   return 0;

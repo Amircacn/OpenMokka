@@ -44,6 +44,7 @@
 #include "Viz3DWidget.h"
 #include "VideoWidget.h"
 
+#include <algorithm>
 #include <btkVTKInteractorStyleTrackballFixedUpCamera.h>
 #include <btkVTKForcePlatformsSource.h>
 #include <btkVTKGroundSource.h>
@@ -52,7 +53,9 @@
 #include <btkVTKMarkersFramesSource.h>
 #include <btkVTKSegmentsFramesSource.h>
 
+#include <QActionGroup>
 #include <QDragEnterEvent>
+#include <QMimeData>
 #include <QUrl>
 #include <QSplitter>
 #include <QCheckBox>
@@ -65,8 +68,8 @@
 #include <vtkCompositeDataPipeline.h>
 #include <vtkTextActor.h>
 #include <vtkTextProperty.h>
-#include <vtkstd/list>
-#include <vtkstd/map>
+#include <list>
+#include <map>
 #include <vtkStreamingDemandDrivenPipeline.h>
 #include <vtkCellPicker.h>
 #include <vtkCallbackCommand.h>
@@ -79,13 +82,13 @@
 
 enum {VTK_GROUND, VTK_FORCE_PLATFORMS, VTK_MARKERS, VTK_GRFS, VTK_GRFS_VECTOR, VTK_GRFS_PWA, VTK_SEGMENTS};
 
-class vtkStreamingDemandDrivenPipelineCollection : public vtkstd::list<vtkStreamingDemandDrivenPipeline*>
+class vtkStreamingDemandDrivenPipelineCollection : public std::list<vtkStreamingDemandDrivenPipeline*>
 {};
 
-class vtkProcessMap : public vtkstd::map<int, vtkObjectBase*>
+class vtkProcessMap : public std::map<int, vtkObjectBase*>
 {};
 
-class vtkActorMap : public vtkstd::map<int, vtkActor*>
+class vtkActorMap : public std::map<int, vtkActor*>
 {};
 
 float EventsFrameMapperFunctor::operator()(int index, int side, int shift)
@@ -1145,7 +1148,7 @@ void MultiViewWidget::setSegmentsColor(const QVector<int>& ids, const QVector<QC
 void MultiViewWidget::setSegmentDefinition(int id, const QVector<int>& markerIds, const QVector<Pair>& links, const QVector<Triad>& faces)
 {
   btk::VTKSegmentsFramesSource* segments = btk::VTKSegmentsFramesSource::SafeDownCast((*this->mp_VTKProc)[VTK_SEGMENTS]);
-  segments->SetDefinition(id, markerIds.toStdVector(), links.toStdVector(), faces.toStdVector());
+  segments->SetDefinition(id, std::vector<int>(markerIds.begin(), markerIds.end()), std::vector<Pair>(links.begin(), links.end()), std::vector<Triad>(faces.begin(), faces.end()));
   this->updateSegmentsDisplay();
 };
 
@@ -1273,7 +1276,7 @@ void MultiViewWidget::updateTrackedGRFPaths(const QList<int>& ids)
   GRFs->HidePaths();
   for (int i = 0 ; i < ids.count() ; ++i)
     GRFs->ShowPath(ids[i]);
-  GRFs->GetOutput()->GetInformation()->Remove(vtkDataObject::DATA_TIME_STEPS());
+  GRFs->GetOutput()->GetInformation()->Remove(vtkDataObject::DATA_TIME_STEP());
   this->mp_Mappers->InitTraversal();
   vtkMapper* mapper;
   while ((mapper = this->mp_Mappers->GetNextItem()) != NULL)
@@ -1551,7 +1554,7 @@ void MultiViewWidget::circleSelectedMarkers(const QList<int>& ids)
 
 void MultiViewWidget::updateSegmentsDisplay()
 {
-  btk::VTKSegmentsFramesSource::SafeDownCast((*this->mp_VTKProc)[VTK_SEGMENTS])->GetOutput()->GetInformation()->Remove(vtkDataObject::DATA_TIME_STEPS());
+  btk::VTKSegmentsFramesSource::SafeDownCast((*this->mp_VTKProc)[VTK_SEGMENTS])->GetOutput()->GetInformation()->Remove(vtkDataObject::DATA_TIME_STEP());
   this->mp_Mappers->InitTraversal();
   vtkMapper* mapper;
   while ((mapper = this->mp_Mappers->GetNextItem()) != NULL)
@@ -1561,7 +1564,7 @@ void MultiViewWidget::updateSegmentsDisplay()
 
 void MultiViewWidget::updateMarkersDisplay()
 {
-  btk::VTKMarkersFramesSource::SafeDownCast((*this->mp_VTKProc)[VTK_MARKERS])->GetOutput()->GetInformation()->Remove(vtkDataObject::DATA_TIME_STEPS());
+  btk::VTKMarkersFramesSource::SafeDownCast((*this->mp_VTKProc)[VTK_MARKERS])->GetOutput()->GetInformation()->Remove(vtkDataObject::DATA_TIME_STEP());
   this->mp_Mappers->InitTraversal();
   vtkMapper* mapper;
   while ((mapper = this->mp_Mappers->GetNextItem()) != NULL)
@@ -1572,11 +1575,11 @@ void MultiViewWidget::updateMarkersDisplay()
 void MultiViewWidget::updateDisplay()
 {
   // Force to update the markers even if the required frame was the last updated.
-  btk::VTKMarkersFramesSource::SafeDownCast((*this->mp_VTKProc)[VTK_MARKERS])->GetOutput()->GetInformation()->Remove(vtkDataObject::DATA_TIME_STEPS());
+  btk::VTKMarkersFramesSource::SafeDownCast((*this->mp_VTKProc)[VTK_MARKERS])->GetOutput()->GetInformation()->Remove(vtkDataObject::DATA_TIME_STEP());
   // Same thing for the segments
-  btk::VTKSegmentsFramesSource::SafeDownCast((*this->mp_VTKProc)[VTK_SEGMENTS])->GetOutput()->GetInformation()->Remove(vtkDataObject::DATA_TIME_STEPS());
+  btk::VTKSegmentsFramesSource::SafeDownCast((*this->mp_VTKProc)[VTK_SEGMENTS])->GetOutput()->GetInformation()->Remove(vtkDataObject::DATA_TIME_STEP());
   // And also the GRFs
-  btk::VTKGRFsFramesSource::SafeDownCast((*this->mp_VTKProc)[VTK_GRFS])->GetOutput()->GetInformation()->Remove(vtkDataObject::DATA_TIME_STEPS());
+  btk::VTKGRFsFramesSource::SafeDownCast((*this->mp_VTKProc)[VTK_GRFS])->GetOutput()->GetInformation()->Remove(vtkDataObject::DATA_TIME_STEP());
   // Update
   this->mp_Mappers->InitTraversal();
   vtkMapper* mapper;
@@ -1588,15 +1591,18 @@ void MultiViewWidget::updateDisplay()
 void MultiViewWidget::updateDisplay(int frame)
 {
   // Force to update the markers even if the required frame was the last updated.
-  btk::VTKMarkersFramesSource::SafeDownCast((*this->mp_VTKProc)[VTK_MARKERS])->GetOutput()->GetInformation()->Remove(vtkDataObject::DATA_TIME_STEPS());
+  btk::VTKMarkersFramesSource::SafeDownCast((*this->mp_VTKProc)[VTK_MARKERS])->GetOutput()->GetInformation()->Remove(vtkDataObject::DATA_TIME_STEP());
   // Same thing for the segments
-  btk::VTKSegmentsFramesSource::SafeDownCast((*this->mp_VTKProc)[VTK_SEGMENTS])->GetOutput()->GetInformation()->Remove(vtkDataObject::DATA_TIME_STEPS());
+  btk::VTKSegmentsFramesSource::SafeDownCast((*this->mp_VTKProc)[VTK_SEGMENTS])->GetOutput()->GetInformation()->Remove(vtkDataObject::DATA_TIME_STEP());
   // And also the GRFs
-  btk::VTKGRFsFramesSource::SafeDownCast((*this->mp_VTKProc)[VTK_GRFS])->GetOutput()->GetInformation()->Remove(vtkDataObject::DATA_TIME_STEPS());
+  btk::VTKGRFsFramesSource::SafeDownCast((*this->mp_VTKProc)[VTK_GRFS])->GetOutput()->GetInformation()->Remove(vtkDataObject::DATA_TIME_STEP());
   // Update
   double t = static_cast<double>(frame - this->mp_Acquisition->firstFrame());
   for (vtkStreamingDemandDrivenPipelineCollection::iterator it = this->mp_Syncro->begin() ; it != this->mp_Syncro->end() ; ++it)
-    (*it)->SetUpdateTimeStep(0, t);
+  {
+    for (int p = 0 ; p < (*it)->GetNumberOfOutputPorts() ; ++p)
+      (*it)->GetOutputInformation(p)->Set(vtkStreamingDemandDrivenPipeline::UPDATE_TIME_STEP(), t);
+  }
   this->mp_Mappers->InitTraversal();
   vtkMapper* mapper;
   while ((mapper = this->mp_Mappers->GetNextItem()) != NULL)
@@ -1750,7 +1756,7 @@ void MultiViewWidget::displayChartHorizontalAxisAsCycle(int index)
       }
     }
     // Sort them, create array with the definition of the cycles and fill abscissa for the cycles
-    qSort(rightBegin); qSort(rightEnd); qSort(leftBegin); qSort(leftEnd); qSort(generalBegin); qSort(generalEnd);
+    std::sort(rightBegin.begin(), rightBegin.end()); std::sort(rightEnd.begin(), rightEnd.end()); std::sort(leftBegin.begin(), leftBegin.end()); std::sort(leftEnd.begin(), leftEnd.end()); std::sort(generalBegin.begin(), generalBegin.end()); std::sort(generalEnd.begin(), generalEnd.end());
     QList<int> rightCycles, leftCycles, generalCycles;
     this->createCyclesFromEventsFrame(1, rightBegin, rightEnd);
     this->createCyclesFromEventsFrame(2, leftBegin, leftEnd);
@@ -1964,7 +1970,7 @@ void MultiViewWidget::updateAnalogValuesModification(const QVector<int>& ids)
   GRFs->Update();
   for (int i = 0 ; i < paths.count() ; ++i )
     GRFs->SetPathVisibility(i, paths[i]);
-  btk::VTKGRFsFramesSource::SafeDownCast((*this->mp_VTKProc)[VTK_GRFS])->GetOutput()->GetInformation()->Remove(vtkDataObject::DATA_TIME_STEPS());
+  btk::VTKGRFsFramesSource::SafeDownCast((*this->mp_VTKProc)[VTK_GRFS])->GetOutput()->GetInformation()->Remove(vtkDataObject::DATA_TIME_STEP());
   
   for (QList<AbstractView*>::const_iterator it = this->m_Views.begin() ; it != this->m_Views.end() ; ++it)
   {

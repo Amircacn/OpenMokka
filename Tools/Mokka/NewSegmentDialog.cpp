@@ -39,6 +39,7 @@
 #include "UserDefined.h"
 #include "LoggerMessage.h"
 
+#include <algorithm>
 #include <QTreeWidgetItem>
 #include <QPushButton>
 #include <QKeyEvent>
@@ -82,21 +83,21 @@ NewSegmentDialog::NewSegmentDialog(QWidget* parent)
 #endif
   QHeaderView* tableHeader = this->markersTable->horizontalHeader();
   tableHeader->setDefaultSectionSize(26);
-  tableHeader->setResizeMode(0, QHeaderView::Fixed);
-  tableHeader->setResizeMode(1, QHeaderView::Stretch);
+  tableHeader->setSectionResizeMode(0, QHeaderView::Fixed);
+  tableHeader->setSectionResizeMode(1, QHeaderView::Stretch);
   this->markersTable->verticalHeader()->setDefaultSectionSize(20);
   tableHeader = this->linksTable->horizontalHeader();
   tableHeader->setDefaultSectionSize(26);
-  tableHeader->setResizeMode(0, QHeaderView::Fixed);
-  tableHeader->setResizeMode(1, QHeaderView::Stretch);
-  tableHeader->setResizeMode(2, QHeaderView::Stretch);
+  tableHeader->setSectionResizeMode(0, QHeaderView::Fixed);
+  tableHeader->setSectionResizeMode(1, QHeaderView::Stretch);
+  tableHeader->setSectionResizeMode(2, QHeaderView::Stretch);
   this->linksTable->verticalHeader()->setDefaultSectionSize(20);
   tableHeader = this->facesTable->horizontalHeader();
   tableHeader->setDefaultSectionSize(26);
-  tableHeader->setResizeMode(0, QHeaderView::Fixed);
-  tableHeader->setResizeMode(1, QHeaderView::Stretch);
-  tableHeader->setResizeMode(2, QHeaderView::Stretch);
-  tableHeader->setResizeMode(3, QHeaderView::Stretch);
+  tableHeader->setSectionResizeMode(0, QHeaderView::Fixed);
+  tableHeader->setSectionResizeMode(1, QHeaderView::Stretch);
+  tableHeader->setSectionResizeMode(2, QHeaderView::Stretch);
+  tableHeader->setSectionResizeMode(3, QHeaderView::Stretch);
   this->facesTable->verticalHeader()->setDefaultSectionSize(20);
   
   this->viz3D->initialize();
@@ -285,7 +286,7 @@ void NewSegmentDialog::initialize(Segment* seg, int segmentId, const QList<Marke
       if ((markers[0] == 0) || (markers[1] == 0) || (markers[2] == 0))
         continue;
       
-      qSort(markerIds.begin(),markerIds.end());
+      std::sort(markerIds.begin(), markerIds.end());
       QList<QVariant> linkList;
       for (int j = 0 ; j < markerIds.size() ; ++j)
       {
@@ -666,7 +667,7 @@ void NewSegmentDialog::buildEdges(QList<QTableWidgetItem*>* markers, QList<QTabl
     pointLabels.push_back((*it)->text());
   }
   
-  qSort(pointLabels.begin(), pointLabels.end());
+  std::sort(pointLabels.begin(), pointLabels.end());
   
   for (QStringList::const_iterator itStr = pointLabels.begin() ; itStr != pointLabels.end() ; ++itStr)
   {

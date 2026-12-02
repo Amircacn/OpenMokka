@@ -164,7 +164,7 @@ namespace btk
               { 
                 selection->GetPolys()->InitTraversal();
                 vtkIdType numIds;
-                vtkIdType* ptIds;
+                const vtkIdType* ptIds;
                 vtkIdList* selectionIds = vtkIdList::New();
                 while (selection->GetPolys()->GetNextCell(numIds, ptIds))
                   selectionIds->InsertUniqueId(inputPointIds->GetTuple1(ptIds[0]));

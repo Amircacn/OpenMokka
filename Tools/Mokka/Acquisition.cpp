@@ -876,7 +876,7 @@ void Acquisition::emitGeneratedInformations(btk::AcquisitionFileIO::Pointer io)
     }
   }
   // Creation date
-  infos[3] = fI.created().toString();
+  infos[3] = fI.birthTime().toString();
   // Modification date
   infos[4] = fI.lastModified().toString();
   // File type

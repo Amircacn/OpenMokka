@@ -39,7 +39,7 @@
 #include "ui_ChartExportDialog.h"
 
 #include <vtkStdString.h>
-#include <vtkstd/vector>
+#include <vector>
 
 class vtkTextProperty;
 
@@ -76,7 +76,7 @@ private:
   QRectF computeStringBounds(const QString& str, vtkTextProperty* f) const;
   
   btk::VTKChartTimeSeries* mp_Chart;
-  vtkstd::vector<vtkStdString> m_Units;
+  std::vector<vtkStdString> m_Units;
 };
 
 #endif

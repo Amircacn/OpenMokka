@@ -260,7 +260,7 @@ class VTKChartWidget : public VizRendererWidget
   Q_OBJECT
   
 public:
-  VTKChartWidget(QWidget* parent = 0, Qt::WindowFlags f = 0);
+  VTKChartWidget(QWidget* parent = 0, Qt::WindowFlags f = Qt::WindowFlags());
   btk::VTKChartTimeSeries* focusedChart(const QPoint& pos) const;
   btk::VTKChartTimeSeries* focusedPlotArea(const QPoint& pos) const;
   void setChartData(AbstractChartData* data) {this->mp_CurrentChartData = data;};

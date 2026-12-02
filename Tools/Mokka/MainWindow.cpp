@@ -62,6 +62,7 @@
 #include "ToolsData.h"
 #include "ToolsManager.h"
 
+#include <algorithm>
 #include <btkASCIIFileWriter.h>
 #include <btkMultiSTLFileWriter.h>
 #include <btkMetaDataUtils.h>
@@ -72,7 +73,7 @@
 #include <QMessageBox>
 #include <QSettings>
 #include <QDesktopServices>
-#include <QDesktopWidget>
+#include <QScreen>
 #include <QUndoStack>
 
 MainWindow::MainWindow(QWidget* parent)
@@ -106,12 +107,12 @@ MainWindow::MainWindow(QWidget* parent)
   this->setupUi(this);
   QAction* actionModelDockView = this->mp_ModelDock->toggleViewAction();
 #ifdef Q_OS_MAC
-  actionModelDockView->setShortcut(QKeySequence(Qt::ControlModifier + Qt::ShiftModifier + Qt::Key_M));
+  actionModelDockView->setShortcut(QKeySequence(Qt::ControlModifier | Qt::ShiftModifier | Qt::Key_M));
 #else
-  actionModelDockView->setShortcut(QKeySequence(Qt::ControlModifier + Qt::Key_M));
+  actionModelDockView->setShortcut(QKeySequence(Qt::ControlModifier | Qt::Key_M));
 #endif
   QAction* actionInformationsDockView = this->mp_FileInfoDock->toggleViewAction();
-  actionInformationsDockView->setShortcut(QKeySequence(Qt::ControlModifier + Qt::Key_I));
+  actionInformationsDockView->setShortcut(QKeySequence(Qt::ControlModifier | Qt::Key_I));
   // Menu File
   this->menuExport->menuAction()->setEnabled(false);
   // Menu View
@@ -159,7 +160,7 @@ MainWindow::MainWindow(QWidget* parent)
   this->mp_MacMenuBar->setParent(0);
   this->setMenuBar(0);
   QAction* actionMinimise = new QAction(tr("Minimize"), this);
-  actionMinimise->setShortcut(QKeySequence(Qt::ControlModifier + Qt::Key_M));
+  actionMinimise->setShortcut(QKeySequence(Qt::ControlModifier | Qt::Key_M));
   this->menuWindow->insertAction(this->menuLayouts->menuAction(), actionMinimise);
   this->menuWindow->insertSeparator(this->menuLayouts->menuAction());
   connect(actionMinimise,  SIGNAL(triggered()), this, SLOT(showMinimized()));
@@ -177,9 +178,9 @@ MainWindow::MainWindow(QWidget* parent)
   this->actionSelect_All->setShortcut(QKeySequence::SelectAll);
   this->actionSelect_All->setShortcutContext(Qt::WidgetShortcut);
   this->actionHelp->setShortcut(QKeySequence::HelpContents);
-  this->actionLayout3DOnly->setShortcut(QKeySequence(Qt::ControlModifier + Qt::Key_1));
-  this->actionLayout3DVerbose->setShortcut(QKeySequence(Qt::ControlModifier + Qt::Key_2));
-  this->actionLayout3DCharts->setShortcut(QKeySequence(Qt::ControlModifier + Qt::Key_3));
+  this->actionLayout3DOnly->setShortcut(QKeySequence(Qt::ControlModifier | Qt::Key_1));
+  this->actionLayout3DVerbose->setShortcut(QKeySequence(Qt::ControlModifier | Qt::Key_2));
+  this->actionLayout3DCharts->setShortcut(QKeySequence(Qt::ControlModifier | Qt::Key_3));
   for (int i = 0 ; i < maxRecentFiles ; ++i)
   {
     this->mp_ActionRecentFiles[i] = new QAction(this);
@@ -205,33 +206,33 @@ MainWindow::MainWindow(QWidget* parent)
     if (i < 6)
       this->mp_ActionUserLayouts[i]->setShortcut(QKeySequence(Qt::ControlModifier + static_cast<Qt::Key>(52+i))); // Starting from Qt::Key_4
     else if (i == 6)
-      this->mp_ActionUserLayouts[i]->setShortcut(QKeySequence(Qt::ControlModifier + Qt::Key_0));
+      this->mp_ActionUserLayouts[i]->setShortcut(QKeySequence(Qt::ControlModifier | Qt::Key_0));
     // layoutActionGroup->addAction(this->mp_ActionUserLayouts[i]);
   }
   this->timeEventControler->acquisitionOptionsButtonMenu->menu()->insertMenu(this->timeEventControler->playbackSpeedMenu()->menuAction(), this->multiView->groundOrientationMenu());
   this->timeEventControler->acquisitionOptionsButtonMenu->menu()->insertMenu(this->multiView->groundOrientationMenu()->menuAction(), this->multiView->markerTrajectoryLengthMenu());
   this->timeEventControler->acquisitionOptionsButtonMenu->menu()->insertAction(this->timeEventControler->actionReframeFromOne, this->multiView->forceButterflyActivationAction());
-  this->timeEventControler->insertEventMenu()->actions()[0]->setShortcut(QKeySequence(Qt::AltModifier + Qt::Key_7));  // Right Foot Strike
-  this->timeEventControler->insertEventMenu()->actions()[1]->setShortcut(QKeySequence(Qt::AltModifier + Qt::Key_8));  // Right Toe Off
-  this->timeEventControler->insertEventMenu()->actions()[2]->setShortcut(QKeySequence(Qt::AltModifier + Qt::Key_9));  // Right Other (unlabled)
-  this->timeEventControler->insertEventMenu()->actions()[4]->setShortcut(QKeySequence(Qt::AltModifier + Qt::Key_4));  // Left Foot Strike
-  this->timeEventControler->insertEventMenu()->actions()[5]->setShortcut(QKeySequence(Qt::AltModifier + Qt::Key_5));  // Left Toe Off
-  this->timeEventControler->insertEventMenu()->actions()[6]->setShortcut(QKeySequence(Qt::AltModifier + Qt::Key_6));  // Left Other (unlabled)
-  this->timeEventControler->insertEventMenu()->actions()[8]->setShortcut(QKeySequence(Qt::AltModifier + Qt::Key_1));  // General Foot Strike
-  this->timeEventControler->insertEventMenu()->actions()[9]->setShortcut(QKeySequence(Qt::AltModifier + Qt::Key_2));  // General Toe Off
-  this->timeEventControler->insertEventMenu()->actions()[10]->setShortcut(QKeySequence(Qt::AltModifier + Qt::Key_3)); // General Other (unlabled)
+  this->timeEventControler->insertEventMenu()->actions()[0]->setShortcut(QKeySequence(Qt::AltModifier | Qt::Key_7));  // Right Foot Strike
+  this->timeEventControler->insertEventMenu()->actions()[1]->setShortcut(QKeySequence(Qt::AltModifier | Qt::Key_8));  // Right Toe Off
+  this->timeEventControler->insertEventMenu()->actions()[2]->setShortcut(QKeySequence(Qt::AltModifier | Qt::Key_9));  // Right Other (unlabled)
+  this->timeEventControler->insertEventMenu()->actions()[4]->setShortcut(QKeySequence(Qt::AltModifier | Qt::Key_4));  // Left Foot Strike
+  this->timeEventControler->insertEventMenu()->actions()[5]->setShortcut(QKeySequence(Qt::AltModifier | Qt::Key_5));  // Left Toe Off
+  this->timeEventControler->insertEventMenu()->actions()[6]->setShortcut(QKeySequence(Qt::AltModifier | Qt::Key_6));  // Left Other (unlabled)
+  this->timeEventControler->insertEventMenu()->actions()[8]->setShortcut(QKeySequence(Qt::AltModifier | Qt::Key_1));  // General Foot Strike
+  this->timeEventControler->insertEventMenu()->actions()[9]->setShortcut(QKeySequence(Qt::AltModifier | Qt::Key_2));  // General Toe Off
+  this->timeEventControler->insertEventMenu()->actions()[10]->setShortcut(QKeySequence(Qt::AltModifier | Qt::Key_3)); // General Other (unlabled)
   
   this->multiView->initialize();
-  this->multiView->contextualChartHorizontalAxisUnitMenu()->actions()[0]->setShortcut(QKeySequence(Qt::ControlModifier + Qt::AltModifier + Qt::Key_1));
-  this->multiView->contextualChartHorizontalAxisUnitMenu()->actions()[1]->setShortcut(QKeySequence(Qt::ControlModifier + Qt::AltModifier + Qt::Key_2));
-  this->multiView->contextualChartHorizontalAxisUnitMenu()->actions()[2]->setShortcut(QKeySequence(Qt::ControlModifier + Qt::AltModifier + Qt::Key_3));
-  this->multiView->contextualChartHorizontalAxisUnitMenu()->actions()[3]->setShortcut(QKeySequence(Qt::ControlModifier + Qt::AltModifier + Qt::Key_4));
-  this->multiView->contextualChartHorizontalAxisUnitMenu()->actions()[4]->setShortcut(QKeySequence(Qt::ControlModifier + Qt::AltModifier + Qt::Key_5));
-  this->multiView->contextualChartHorizontalAxisUnitMenu()->actions()[5]->setShortcut(QKeySequence(Qt::ControlModifier + Qt::AltModifier + Qt::Key_6));
-  this->multiView->contextualChartHorizontalAxisUnitMenu()->actions()[6]->setShortcut(QKeySequence(Qt::ControlModifier + Qt::AltModifier + Qt::Key_7));
-  this->multiView->contextualChartHorizontalAxisUnitMenu()->actions()[7]->setShortcut(QKeySequence(Qt::ControlModifier + Qt::AltModifier + Qt::Key_8));
-  this->multiView->contextualChartHorizontalAxisUnitMenu()->actions()[8]->setShortcut(QKeySequence(Qt::ControlModifier + Qt::AltModifier + Qt::Key_9));
-  this->multiView->contextualChartHorizontalAxisUnitMenu()->actions()[9]->setShortcut(QKeySequence(Qt::ControlModifier + Qt::AltModifier + Qt::Key_0));  
+  this->multiView->contextualChartHorizontalAxisUnitMenu()->actions()[0]->setShortcut(QKeySequence(Qt::ControlModifier | Qt::AltModifier | Qt::Key_1));
+  this->multiView->contextualChartHorizontalAxisUnitMenu()->actions()[1]->setShortcut(QKeySequence(Qt::ControlModifier | Qt::AltModifier | Qt::Key_2));
+  this->multiView->contextualChartHorizontalAxisUnitMenu()->actions()[2]->setShortcut(QKeySequence(Qt::ControlModifier | Qt::AltModifier | Qt::Key_3));
+  this->multiView->contextualChartHorizontalAxisUnitMenu()->actions()[3]->setShortcut(QKeySequence(Qt::ControlModifier | Qt::AltModifier | Qt::Key_4));
+  this->multiView->contextualChartHorizontalAxisUnitMenu()->actions()[4]->setShortcut(QKeySequence(Qt::ControlModifier | Qt::AltModifier | Qt::Key_5));
+  this->multiView->contextualChartHorizontalAxisUnitMenu()->actions()[5]->setShortcut(QKeySequence(Qt::ControlModifier | Qt::AltModifier | Qt::Key_6));
+  this->multiView->contextualChartHorizontalAxisUnitMenu()->actions()[6]->setShortcut(QKeySequence(Qt::ControlModifier | Qt::AltModifier | Qt::Key_7));
+  this->multiView->contextualChartHorizontalAxisUnitMenu()->actions()[7]->setShortcut(QKeySequence(Qt::ControlModifier | Qt::AltModifier | Qt::Key_8));
+  this->multiView->contextualChartHorizontalAxisUnitMenu()->actions()[8]->setShortcut(QKeySequence(Qt::ControlModifier | Qt::AltModifier | Qt::Key_9));
+  this->multiView->contextualChartHorizontalAxisUnitMenu()->actions()[9]->setShortcut(QKeySequence(Qt::ControlModifier | Qt::AltModifier | Qt::Key_0));  
   // Contextual menu for the 3D views
   QList<QAction*> actions3d;
   actions3d.push_back(this->mp_ModelDock->newSegmentAction());
@@ -1025,7 +1026,7 @@ void MainWindow::updateCycleSettings()
     if (!eventsLabel.contains(it.value()->label))
       eventsLabel.append(it.value()->label);
   }
-  qSort(eventsLabel.begin(), eventsLabel.end());
+  std::sort(eventsLabel.begin(), eventsLabel.end());
   this->mp_ChartCycleSettingsManager->setEventsLabel(eventsLabel);
 };
 
@@ -1941,7 +1942,7 @@ void MainWindow::exportImageSeries()
     if (viz3dwidget != 0)
     {
       const int size = 384;
-      viewsInfo.push_back(QPixmap::grabWidget(viz3dwidget, viz3dwidget->width()/2-size/2, viz3dwidget->height()/2-size/2 ,size, size));
+      viewsInfo.push_back(viz3dwidget->grab(QRect(viz3dwidget->width()/2-size/2, viz3dwidget->height()/2-size/2, size, size)));
       viz3ds.push_back(viz3dwidget);
     }
   }
@@ -2003,7 +2004,7 @@ void MainWindow::exportImageSeries()
     pw.setProgressValue(previousFrame);
 #ifdef Q_OS_WIN
     // The progress dialog is also saved in the exported images under Windows XP...
-    if (QSysInfo::windowsVersion() >= QSysInfo::WV_WINDOWS7)
+    if (true)
       pw.show();
 #else
     pw.show();
@@ -3154,8 +3155,8 @@ void MainWindow::writeSettings()
   // MainWindow
   // - Size & position 
   settings.beginGroup("MainWindow");
-  QDesktopWidget* d = QApplication::desktop();
-  if (this->isMaximized() && (this->width() == d->width()))
+  QScreen* scr = this->screen() ? this->screen() : QGuiApplication::primaryScreen();
+  if (this->isMaximized() && scr && (this->width() >= scr->availableGeometry().width()))
     settings.setValue("maximized", true);
   else
   {

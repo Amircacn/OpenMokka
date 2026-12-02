@@ -37,7 +37,7 @@
 #define UndoCommands_h
 
 #include <QColor>
-#include <QtGui>
+#include <QtWidgets>
 #include <QUndoCommand>
 
 #include "Acquisition.h"

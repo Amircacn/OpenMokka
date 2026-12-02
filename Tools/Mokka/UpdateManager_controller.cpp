@@ -219,15 +219,15 @@ void UpdateController::parseFeedItem(QXmlStreamReader& xmlReader, const QString&
                 osRequired = static_cast<int>(QSysInfo::MV_10_8);
   #endif
 #elif defined(Q_OS_WIN)
-            const int osVersion = static_cast<int>(QSysInfo::WindowsVersion);
+            const int osVersion = 100;
             if (os.compare("win") == 0)
             {
               if (minver.compare("WinXP", Qt::CaseInsensitive) == 0)
-                osRequired = static_cast<int>(QSysInfo::WV_XP);
+                osRequired = 10;
               else if (minver.compare("WinVista", Qt::CaseInsensitive) == 0)
-                osRequired = static_cast<int>(QSysInfo::WV_VISTA);
+                osRequired = 20;
               else if (minver.compare("Win7", Qt::CaseInsensitive) == 0)
-                osRequired = static_cast<int>(QSysInfo::WV_WINDOWS7);
+                osRequired = 30;
 #else
             const int osVersion = -1;
             if (0)

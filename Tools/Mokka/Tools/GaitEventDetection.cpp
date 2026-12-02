@@ -185,13 +185,13 @@ GaitEventDetectionDialog::GaitEventDetectionDialog(QWidget* parent)
 #endif
   this->manualMappingTable->verticalHeader()->setDefaultSectionSize(24); 
   QHeaderView* header = this->manualMappingTable->horizontalHeader();
-  header->setMovable(false);
+  header->setSectionsMovable(false);
   header->resizeSection(3, 35);
-  header->setResizeMode(3, QHeaderView::Fixed);
+  header->setSectionResizeMode(3, QHeaderView::Fixed);
   header->resizeSection(0, 35);
-  header->setResizeMode(0, QHeaderView::Fixed);
-  header->setResizeMode(2, QHeaderView::Stretch);
-  header->setResizeMode(1, QHeaderView::Stretch);
+  header->setSectionResizeMode(0, QHeaderView::Fixed);
+  header->setSectionResizeMode(2, QHeaderView::Stretch);
+  header->setSectionResizeMode(1, QHeaderView::Stretch);
   
   connect(this->mappingMethodComboBox, SIGNAL(currentIndexChanged(int)), this, SLOT(setMappingMethod(int)));
   connect(this->detectionMethodComboBox, SIGNAL(currentIndexChanged(int)), this, SLOT(setDetectionMethod(int)));
@@ -227,7 +227,7 @@ void GaitEventDetectionDialog::initialize(const Acquisition* const acq)
     QHBoxLayout* layout = new QHBoxLayout(wdg);
     layout->addWidget(cb);
     layout->setAlignment(Qt::AlignVCenter);
-    layout->setMargin(0);
+    layout->setContentsMargins(0, 0, 0, 0);
     cb->setMaximumHeight(20);
     this->manualMappingTable->setCellWidget(i,2, wdg);
 #else

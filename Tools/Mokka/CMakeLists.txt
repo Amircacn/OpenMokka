@@ -1,11 +1,8 @@
-FIND_PACKAGE(Qt4 REQUIRED)
-SET(QT_USE_QTNETWORK TRUE)
-SET(QT_USE_PHONON TRUE)
-INCLUDE(${QT_USE_FILE})
+FIND_PACKAGE(Qt6 REQUIRED COMPONENTS Core Gui Widgets Network Svg)
 
 SET(MOKKA_VERSION_MAJOR 0)
-SET(MOKKA_VERSION_MINOR 6)
-SET(MOKKA_VERSION_PATCH 1)
+SET(MOKKA_VERSION_MINOR 7)
+SET(MOKKA_VERSION_PATCH 0)
 IF (MOKKA_VERSION_PATCH EQUAL 0)
   SET(MOKKA_VERSION_STRING "${MOKKA_VERSION_MAJOR}.${MOKKA_VERSION_MINOR}")
 ELSE (MOKKA_VERSION_PATCH EQUAL 0)
@@ -32,7 +29,7 @@ SET(Mokka_CPP
   CompositeView.cpp
   ExportASCIIDialog.cpp
   ExportSTLDialog.cpp
-	ExportImageSeriesDialog.cpp
+  ExportImageSeriesDialog.cpp
   FileInfoDockWidget.cpp
   ImportAssistantDialog.cpp
   LoggerWidget.cpp
@@ -89,7 +86,7 @@ SET(Mokka_H
   CompositeView.h
   ExportASCIIDialog.h
   ExportSTLDialog.h
-	ExportImageSeriesDialog.h
+  ExportImageSeriesDialog.h
   FileInfoDockWidget.h
   ImportAssistantDialog.h
   LoggerWidget.h
@@ -128,7 +125,7 @@ SET(Mokka_UI
   ChartOptionsWidget.ui
   ExportASCIIDialog.ui
   ExportSTLDialog.ui
-	ExportImageSeriesDialog.ui
+  ExportImageSeriesDialog.ui
   FileInfoDockWidget.ui
   ImportAssistantDialog.ui
   MainWindow.ui
@@ -160,22 +157,23 @@ ENDIF(APPLE)
 
 INCLUDE_DIRECTORIES(${CMAKE_CURRENT_BINARY_DIR}
                     ${CMAKE_CURRENT_SOURCE_DIR}
-                    ${QT_INCLUDE_DIR}
                     ${BTK_SOURCE_DIR}/Utilities/ParserCmdLine
                     ${BTK_MINIZIP_INCLUDE_DIR})
 
-QT4_WRAP_UI(Mokka_UI_H ${Mokka_UI})
-QT4_WRAP_CPP(Mokka_MOC ${Mokka_H})
-QT4_ADD_RESOURCES(Mokka_RCC ${Mokka_QRC})
+QT6_WRAP_UI(Mokka_UI_H ${Mokka_UI})
+QT6_WRAP_CPP(Mokka_MOC ${Mokka_H})
+QT6_ADD_RESOURCES(Mokka_RCC ${Mokka_QRC})
 
 IF(WIN32)
-  FILE(WRITE "${CMAKE_CURRENT_BINARY_DIR}/Icon.rc" "IDI_ICON1 ICON DISCARDABLE \"Resources\\Mokka.ico\"")
+  FILE(WRITE "${CMAKE_CURRENT_BINARY_DIR}/Icon.rc" "IDI_ICON1 ICON DISCARDABLE \"Resources\\\\Mokka.ico\"")
   CONFIGURE_FILE(${CMAKE_CURRENT_SOURCE_DIR}/Resources/Mokka.rc.in
                  ${CMAKE_CURRENT_BINARY_DIR}/InfoVersion.rc @ONLY IMMEDIATE)
   SET(Mokka_CPP ${Mokka_CPP} InfoVersion.rc)
   SET(GUI WIN32)
   SET(MOKKA_ICON "${CMAKE_CURRENT_BINARY_DIR}/Icon.rc")
-  SET(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /SUBSYSTEM:WINDOWS")
+  IF(MSVC)
+    SET(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /SUBSYSTEM:WINDOWS")
+  ENDIF()
 ELSEIF(APPLE)
   SET(GUI MACOSX_BUNDLE)
   SET(MACOSX_BUNDLE_ICON_FILE "Mokka.icns")
@@ -189,62 +187,58 @@ ELSEIF(APPLE)
   SET(MACOSX_BUNDLE_COPYRIGHT "© 2009-2013 Arnaud Barré")
   SET(MOKKA_ICON "${CMAKE_CURRENT_SOURCE_DIR}/Resources/${MACOSX_BUNDLE_ICON_FILE}")
   SET_SOURCE_FILES_PROPERTIES("${MOKKA_ICON}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
-  
-  # -------- Function to build OS X Stand Alone Bundles -----------------
-  FUNCTION(MakeOSXBundleApp target binary_dir install_dir)
-    SET (OSX_MAKE_STANDALONE_BUNDLE_BASH_SCRIPT "${CMAKE_CURRENT_BINARY_DIR}/OSXBundle.sh")
-    SET (OSX_MAKE_STANDALONE_BUNDLE_CMAKE_SCRIPT "${CMAKE_CURRENT_BINARY_DIR}/OSXBundle.cmake")
-    CONFIGURE_FILE("${BTK_CMAKE_MODULE_PATH}/OSXBundle/CompleteBundle.cmake.in" "${OSX_MAKE_STANDALONE_BUNDLE_CMAKE_SCRIPT}" @ONLY IMMEDIATE)
-    CONFIGURE_FILE("${BTK_CMAKE_MODULE_PATH}/OSXBundle/CreateBundle.sh.in" "${OSX_MAKE_STANDALONE_BUNDLE_BASH_SCRIPT}" @ONLY IMMEDIATE)
-    INSTALL(SCRIPT "${OSX_MAKE_STANDALONE_BUNDLE_CMAKE_SCRIPT}")
-  ENDFUNCTION(MakeOSXBundleApp)
 ENDIF(WIN32)
 
 ADD_EXECUTABLE(Mokka ${GUI} ${MOKKA_ICON} ${Mokka_UI_H} ${Mokka_MOC} ${Mokka_RCC} ${Mokka_CPP})
-TARGET_LINK_LIBRARIES(Mokka BTKCommon BTKIO BTKBasicFilters BTKVTK QVTK vtkCharts ${QT_LIBRARIES})
+TARGET_LINK_LIBRARIES(Mokka
+  BTKCommon
+  BTKIO
+  BTKBasicFilters
+  BTKVTK
+  VTK::GUISupportQt
+  VTK::FiltersExtraction
+  VTK::InteractionStyle
+  VTK::RenderingCore
+  VTK::RenderingOpenGL2
+  VTK::RenderingFreeType
+  VTK::RenderingAnnotation
+  VTK::ChartsCore
+  VTK::ViewsContext2D
+  VTK::RenderingContext2D
+  VTK::RenderingContextOpenGL2
+  VTK::IOImage
+  Qt6::Core
+  Qt6::Gui
+  Qt6::Widgets
+  Qt6::Network
+  Qt6::Svg
+)
+
+VTK_MODULE_AUTOINIT(
+  TARGETS Mokka
+  MODULES
+    VTK::RenderingCore
+    VTK::RenderingOpenGL2
+    VTK::RenderingFreeType
+    VTK::RenderingContext2D
+    VTK::RenderingContextOpenGL2
+    VTK::InteractionStyle
+)
 
 SET(MOKKA_HELP_DIR "${BTK_EXECUTABLE_PATH}/MokkaHelp")
-IF(WIN32)
-  TARGET_LINK_LIBRARIES(Mokka ${QT_QTMAIN_LIBRARY})
-ELSEIF(APPLE)
+IF(APPLE)
   CONFIGURE_FILE("${BTK_CMAKE_MODULE_PATH}/OSXBundle/ApplicationInfo.plist.in" "${CMAKE_CURRENT_BINARY_DIR}/MokkaInfo.plist")
   SET_TARGET_PROPERTIES(Mokka PROPERTIES MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_BINARY_DIR}/MokkaInfo.plist")
   SET(MOKKA_HELP_DIR "${BTK_EXECUTABLE_PATH}/Mokka.app/Contents/Resources/MokkaHelp")
-ENDIF(WIN32)
+ENDIF(APPLE)
 
-ADD_CUSTOM_COMMAND(TARGET Mokka PRE_LINK
-                   COMMAND ${CMAKE_COMMAND} -E copy_directory "${BTK_BINARY_DIR}/Documentation/MokkaHelp" "${MOKKA_HELP_DIR}")
+IF(EXISTS "${BTK_BINARY_DIR}/Documentation/MokkaHelp")
+  ADD_CUSTOM_COMMAND(TARGET Mokka PRE_LINK
+                     COMMAND ${CMAKE_COMMAND} -E copy_directory "${BTK_BINARY_DIR}/Documentation/MokkaHelp" "${MOKKA_HELP_DIR}")
+ENDIF()
 
-# Installation
 IF(NOT BTK_INSTALL_NO_RUNTIME)
-  IF(APPLE) # MacOS
-    MakeOSXBundleApp(Mokka ${EXECUTABLE_OUTPUT_PATH} "/Applications")
-    SET(CMAKE_INSTALL_PREFIX "/Applications")
-    INCLUDE(DeployQt4)
-    INSTALL_QT4_EXECUTABLE("Mokka.app" "phonon_qt7")    
-  ELSE(APPLE)
+  IF(WIN32 OR UNIX)
     INSTALL(TARGETS Mokka RUNTIME DESTINATION ${BTK_INSTALL_BIN_DIR_CM24} COMPONENT RuntimeLibraries)
-    IF(WIN32) # Windows
-      IF(EXISTS "${BTK_BINARY_DIR}/Documentation/MokkaHelp")
-        INSTALL(DIRECTORY "${BTK_BINARY_DIR}/Documentation/MokkaHelp" DESTINATION "${BTK_INSTALL_BIN_DIR_CM24}")
-      ENDIF(EXISTS "${BTK_BINARY_DIR}/Documentation/MokkaHelp")
-    ELSE(WIN32) # Linux
-      IF(EXISTS "${BTK_BINARY_DIR}/Documentation/MokkaHelp")
-        INSTALL(DIRECTORY "${BTK_BINARY_DIR}/Documentation/MokkaHelp" DESTINATION "${CMAKE_INSTALL_PREFIX}/share/doc/btk/mokka")
-      ENDIF(EXISTS "${BTK_BINARY_DIR}/Documentation/MokkaHelp")
-    ENDIF(WIN32)
-  ENDIF(APPLE)
+  ENDIF()
 ENDIF(NOT BTK_INSTALL_NO_RUNTIME)
-
-# -----------------------------------------------------------------------------
-
-# Mokka Updater (for Windows Vista/7 only)
-IF(WIN32)
-  SET(MokkaUpdater_SRC
-      Updater/main.cpp
-      Updater/InfoVersion.rc
-      Updater/Icon.rc)
-  
-  ADD_EXECUTABLE(MokkaUpdater WIN32 ${MokkaUpdater_SRC})
-  TARGET_LINK_LIBRARIES(MokkaUpdater ${QT_LIBRARIES} ${QT_QTMAIN_LIBRARY})
-ENDIF(WIN32)

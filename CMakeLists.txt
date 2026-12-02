@@ -83,6 +83,7 @@ IF(BTK_USE_VTK)
     CommonMath
     CommonTransforms
     FiltersCore
+    FiltersExtraction
     FiltersGeneral
     FiltersSources
     RenderingCore
@@ -97,7 +98,6 @@ IF(BTK_USE_VTK)
     ChartsCore
     ViewsCore
     ViewsContext2D
-    ViewsQt
     RenderingQt
   )
 ELSE(BTK_USE_VTK)

@@ -91,7 +91,7 @@ void ChartImagePreview::initialize()
   style->Delete();
 };
 
-void ChartImagePreview::setChart(vtkstd::vector<vtkStdString>& units, btk::VTKChartTimeSeries* chart)
+void ChartImagePreview::setChart(std::vector<vtkStdString>& units, btk::VTKChartTimeSeries* chart)
 {
   this->mp_Chart->ClearPlots();
   this->mp_Chart->SetEventsFunctor(chart->GetEventsFunctor());
@@ -101,10 +101,10 @@ void ChartImagePreview::setChart(vtkstd::vector<vtkStdString>& units, btk::VTKCh
   {
     vtkPlotLine* targetLine = vtkPlotLine::New();
     vtkPlot* sourceLine = chart->GetPlot(i);
-    targetLine->SetInput(sourceLine->GetInput(), 0, 1);
+    targetLine->SetInputData(sourceLine->GetInput(), 0, 1);
     targetLine->SetLabel(sourceLine->GetLabel());
     targetLine->SetWidth(sourceLine->GetWidth());
-    double color[3]; sourceLine->GetColor(color); targetLine->SetColor(color[0], color[1], color[2]);
+    unsigned char color[3]; sourceLine->GetColor(color); targetLine->SetColor(color[0], color[1], color[2]);
     this->mp_Chart->AddPlot(targetLine);
     vtkStdString title = chart->GetPlot(i)->GetLabel();
     units[i] = title.substr(title.find(" ("));

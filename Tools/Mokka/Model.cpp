@@ -122,7 +122,7 @@ void Model::setSegmentDefinition(int id, const QVector<int>& markerIds, const QV
     (*it)->markerIds = markerIds;
     (*it)->links = links;
     (*it)->faces = faces;
-    (*it)->mesh->SetDefinition(markerIds.toStdVector(),links.toStdVector(),faces.toStdVector());
+    (*it)->mesh->SetDefinition(std::vector<int>(markerIds.begin(), markerIds.end()), std::vector<Pair>(links.begin(), links.end()), std::vector<Triad>(faces.begin(), faces.end()));
     emit segmentDefinitionChanged(id);
   }
 };

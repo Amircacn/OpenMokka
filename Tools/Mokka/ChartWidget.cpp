@@ -65,7 +65,8 @@
 #include <QTreeWidget>
 #include <QToolTip>
 #include <QTimer>
-#include <QDesktopWidget>
+#include <QScreen>
+#include <QGuiApplication>
 #include <QMessageBox>
 
 #ifdef Q_OS_WIN
@@ -525,7 +526,7 @@ void ChartWidget::render(bool optionsShown, int delayShowOptionWinXP)
 #ifdef Q_OS_WIN
     // Fix for Windows XP (and vista?) which doesn't redraw correctly the options.
     // The side effect is a possible blinking of the options but it's better than to see nothing.
-    if (QSysInfo::windowsVersion() < QSysInfo::WV_WINDOWS7)
+    if (false)
     {
       this->mp_ChartOptions->m_FixUpdateWindowsXP = true;
       this->mp_ChartOptions->hide();
@@ -635,7 +636,7 @@ void ChartWidget::setChartTitle(const QString& title)
 #ifdef Q_OS_WIN
   // Fix for Windows XP (and vista?) which doesn't redraw correctly the options.
   // The side effect is a possible blinking of the options but it's better than to see nothing.
-  if (QSysInfo::windowsVersion() < QSysInfo::WV_WINDOWS7)
+  if (false)
   {
     this->render(true,50);
   }
@@ -832,7 +833,7 @@ void ChartWidget::toggleOptions(const QPoint& pos)
   {
 #ifdef Q_OS_WIN
     // Fix for Windows XP (and vista?) which doesn't redraw correctly the options.
-    if (QSysInfo::windowsVersion() < QSysInfo::WV_WINDOWS7)
+    if (false)
     {
       emit pausePlaybackRequested(true);
       QApplication::processEvents();
@@ -840,7 +841,9 @@ void ChartWidget::toggleOptions(const QPoint& pos)
     }
 #endif
 
-    QRect screen = QApplication::desktop()->screenGeometry(pos);
+    QScreen* scr = QGuiApplication::screenAt(pos);
+    if (!scr) scr = QGuiApplication::primaryScreen();
+    QRect screen = scr ? scr->geometry() : QRect(0, 0, 1920, 1080);
     int xPos = (pos.x() + this->mp_ChartOptions->width()/2) - (screen.x() + screen.width());
     this->mp_ChartOptions->shiftArrow = 0;
     if (xPos >= 0)
@@ -1094,7 +1097,7 @@ void AbstractChartData::appendPlotProperties(const QString& label, const QString
 
 int AbstractChartData::chartNumber() const
 {
-  return this->mp_ChartLayout->GetSize().Y();
+  return this->mp_ChartLayout->GetSize().GetY();
 };
 
 btk::VTKChartTimeSeries* AbstractChartData::chart(int i)
@@ -1143,7 +1146,7 @@ void AbstractChartData::generateColor(vtkSmartPointer<vtkColorSeries> colorGener
   {
     unsigned char rgb[3];
     this->chart(inc2)->GetPlot(inc)->GetPen()->GetColor(rgb);
-    if ((c.Red() == rgb[0]) && (c.Green() == rgb[1]) && (c.Blue() == rgb[2]))
+    if ((c.GetRed() == rgb[0]) && (c.GetGreen() == rgb[1]) && (c.GetBlue() == rgb[2]))
     {
       // Look if the color generator is wrapping around the range of color.
       // If yes, then stop to look for a new, non-used color.
@@ -1318,7 +1321,7 @@ void AbstractChartData::adaptChartDisplay(const QString& titleX, double scaleX, 
           vtkTable* newInput = vtkTable::New();
           newInput->AddColumn((*this->mp_HorizontalAbscissa)[contextId]);
           newInput->AddColumn(oldInput->GetColumn(1));
-          plot->SetInput(newInput,0,1);
+          plot->SetInputData(newInput,0,1);
           plot->SetCyclesBoundaries((*this->mp_CyclesBoundaries)[contextId-1]);
           plot->SetCyclicDisplay(true);
           plot->Modified();
@@ -1349,7 +1352,7 @@ void AbstractChartData::adaptChartDisplay(const QString& titleX, double scaleX, 
           vtkTable* newInput = vtkTable::New();
           newInput->AddColumn((*this->mp_HorizontalAbscissa)[0]);
           newInput->AddColumn(oldInput->GetColumn(1));
-          plot->SetInput(newInput,0,1);
+          plot->SetInputData(newInput,0,1);
           plot->SetCyclicDisplay(false);
           newInput->Delete();
         }
@@ -1550,7 +1553,7 @@ void PointChartData::addPointPlot(int id, Acquisition* acq, vtkColorSeries* colo
   plot = btk::VTKPlotCycle::New();
   this->chart(0)->AddPlot(plot);
   plot->GetPen()->SetColorF(color);
-  plot->SetInput(tableX,0,1);
+  plot->SetInputData(tableX,0,1);
   plot->SetWidth(ChartWidget::DefaultLineWidth);
   if (horizontalDataIndex > 0)
   {
@@ -1563,7 +1566,7 @@ void PointChartData::addPointPlot(int id, Acquisition* acq, vtkColorSeries* colo
   plot = btk::VTKPlotCycle::New();
   this->chart(1)->AddPlot(plot);
   plot->GetPen()->SetColorF(color);
-  plot->SetInput(tableY,0,1);
+  plot->SetInputData(tableY,0,1);
   plot->SetWidth(ChartWidget::DefaultLineWidth);
   if (horizontalDataIndex > 0)
   {
@@ -1576,7 +1579,7 @@ void PointChartData::addPointPlot(int id, Acquisition* acq, vtkColorSeries* colo
   plot = btk::VTKPlotCycle::New();
   this->chart(2)->AddPlot(plot);
   plot->GetPen()->SetColorF(color);
-  plot->SetInput(tableZ,0,1);
+  plot->SetInputData(tableZ,0,1);
   plot->SetWidth(ChartWidget::DefaultLineWidth);
   if (horizontalDataIndex > 0)
   {
@@ -1703,7 +1706,7 @@ bool AnalogChartData::appendPlotFromDroppedItem(Acquisition* acq, vtkSmartPointe
     chart->AddPlot(plot);
   }
   plot->GetPen()->SetColorF(color);
-  plot->SetInput(table,0,1);
+  plot->SetInputData(table,0,1);
   plot->SetWidth(ChartWidget::DefaultLineWidth);
   if (horizontalIndex > 0)
   {
@@ -1947,27 +1950,27 @@ bool VTKChartWidget::event(QEvent* event)
     
     btk::VTKChartTimeSeries* chart = this->focusedPlotArea(helpEvent->pos());
     vtkContextMouseEvent mouse;
-    mouse.ScreenPos = vtkVector2i(helpEvent->pos().x(), this->height() - helpEvent->pos().y() - 1);
+    mouse.SetScreenPos(vtkVector2i(helpEvent->pos().x(), this->height() - helpEvent->pos().y() - 1));
     btk::VTKChartPlotData plotIndex;
     if ((chart != 0) && (chart->LocatePointInPlots(mouse, plotIndex)))
     {
       btk::VTKAxis* axisX = static_cast<btk::VTKAxis*>(chart->GetAxis(vtkAxis::BOTTOM));
       btk::VTKAxis* axisY = static_cast<btk::VTKAxis*>(chart->GetAxis(vtkAxis::LEFT));
-      double coordX = plotIndex.Position.X() * axisX->GetTickScale();
+      double coordX = plotIndex.Position.GetX() * axisX->GetTickScale();
       double range = fabs(axisY->GetMaximum() - axisY->GetMinimum());
       QString valueStr;
-      if (plotIndex.Position.Y() == 0.0)
+      if (plotIndex.Position.GetY() == 0.0)
         valueStr = "0";
       else if (range > 100.0)
-        valueStr = QString::number(plotIndex.Position.Y(), 'f', 1);
+        valueStr = QString::number(plotIndex.Position.GetY(), 'f', 1);
       else if (range > 10.0)
-        valueStr = QString::number(plotIndex.Position.Y(), 'f', 2);
+        valueStr = QString::number(plotIndex.Position.GetY(), 'f', 2);
       else if (range > 1.0)
-        valueStr = QString::number(plotIndex.Position.Y(), 'f', 3);
+        valueStr = QString::number(plotIndex.Position.GetY(), 'f', 3);
       else if (range > 0.1)
-        valueStr = QString::number(plotIndex.Position.Y(), 'f', 4);
+        valueStr = QString::number(plotIndex.Position.GetY(), 'f', 4);
       else
-        valueStr = QString::number(plotIndex.Position.Y(), 'f', 5);
+        valueStr = QString::number(plotIndex.Position.GetY(), 'f', 5);
       QString str = "<nobr>" + QString::fromUtf8(chart->GetAxis(vtkAxis::BOTTOM)->GetTitle()) + ": " + QString::number(coordX) + "</nobr><br/><nobr>" + QString::fromUtf8(plotIndex.SeriesName) + ": " + valueStr + "</nobr>";
       QToolTip::showText(helpEvent->globalPos(), str);
       return true;
@@ -2025,14 +2028,14 @@ void VTKChartWidget::mousePressEvent(QMouseEvent* event)
   if ((event->button() == Qt::LeftButton) && (this->mp_CurrentChartData != NULL) && (this->mp_CurrentChartData->chartNumber() > 1) && ((event->modifiers() & Qt::AltModifier) == Qt::AltModifier))
   {
     btk::VTKChartTimeSeries* chart = 0;
-    if ((chart = this->focusedPlotArea(event->pos())) == NULL)
+    if ((chart = this->focusedPlotArea(event->position().toPoint())) == NULL)
       return;
     
-    int screenPos[2] = {event->pos().x(), this->height() - event->pos().y() - 1};
+    int screenPos[2] = {event->position().toPoint().x(), this->height() - event->position().toPoint().y() - 1};
     float ratio[2] = {0};
     this->computeRatio(ratio, screenPos, chart);
     vtkContextMouseEvent mouse;
-    mouse.Button = vtkContextMouseEvent::LEFT_BUTTON;
+    mouse.SetButton(vtkContextMouseEvent::LEFT_BUTTON);
 #if (((VTK_MAJOR_VERSION == 5) && (VTK_MINOR_VERSION >= 10)) || (VTK_MAJOR_VERSION >= 6))
     mouse.SetInteractor(0); // Because the constructor doesn't set the interactor member to NULL.
 #endif
@@ -2041,7 +2044,7 @@ void VTKChartWidget::mousePressEvent(QMouseEvent* event)
       chart = this->mp_CurrentChartData->chart(i);
       float pos[2] = {0.0f, 0.0f};
       this->applyRatio(pos, ratio, chart);
-      mouse.Pos = vtkVector2f(pos[0], pos[1]);
+      mouse.SetPos(vtkVector2f(pos[0], pos[1]));
       chart->SetDisplayZoomBox((event->modifiers() & Qt::ShiftModifier) == Qt::ShiftModifier ? 1 : 0);
       chart->MouseButtonPressEvent(mouse);
     }
@@ -2056,7 +2059,7 @@ void VTKChartWidget::mousePressEvent(QMouseEvent* event)
     // invoke appropriate vtk event only for the left button
     if(event->button() == Qt::LeftButton)
     {
-      btk::VTKChartTimeSeries* chart = this->focusedPlotArea(event->pos());
+      btk::VTKChartTimeSeries* chart = this->focusedPlotArea(event->position().toPoint());
       if (chart != 0)
         chart->SetDisplayZoomBox((event->modifiers() & Qt::ShiftModifier) == Qt::ShiftModifier ? 1 : 0);
     }
@@ -2070,14 +2073,14 @@ void VTKChartWidget::mouseReleaseEvent(QMouseEvent* event)
   if (this->m_AlternateMouseEvent)
   {
     btk::VTKChartTimeSeries* chart = 0;
-    if ((chart = this->focusedPlotArea(event->pos())) == NULL)
+    if ((chart = this->focusedPlotArea(event->position().toPoint())) == NULL)
       return;
     
-    int screenPos[2] = {event->pos().x(), this->height() - event->pos().y() - 1};
+    int screenPos[2] = {event->position().toPoint().x(), this->height() - event->position().toPoint().y() - 1};
     float ratio[2] = {0};
     this->computeRatio(ratio, screenPos, chart);
     vtkContextMouseEvent mouse;
-    mouse.Button = vtkContextMouseEvent::LEFT_BUTTON;
+    mouse.SetButton(vtkContextMouseEvent::LEFT_BUTTON);
 #if (((VTK_MAJOR_VERSION == 5) && (VTK_MINOR_VERSION >= 10)) || (VTK_MAJOR_VERSION >= 6))
     mouse.SetInteractor(0); // Because the constructor doesn't set the interactor member to NULL.
 #endif
@@ -2086,7 +2089,7 @@ void VTKChartWidget::mouseReleaseEvent(QMouseEvent* event)
       chart = this->mp_CurrentChartData->chart(i);
       float pos[2] = {0.0f, 0.0f};
       this->applyRatio(pos, ratio, chart);
-      mouse.Pos = vtkVector2f(pos[0], pos[1]);
+      mouse.SetPos(vtkVector2f(pos[0], pos[1]));
       chart->MouseButtonReleaseEvent(mouse);
     }
     this->m_AlternateMouseEvent = false;
@@ -2102,9 +2105,9 @@ void VTKChartWidget::mouseMoveEvent(QMouseEvent* event)
   if (this->m_AlternateMouseEvent)
   {
     btk::VTKChartTimeSeries* chart = 0;
-    if ((chart = this->focusedPlotArea(event->pos())) == NULL)
+    if ((chart = this->focusedPlotArea(event->position().toPoint())) == NULL)
       return;
-    int screenPos[2] = {event->pos().x(), this->height() - event->pos().y() - 1};
+    int screenPos[2] = {event->position().toPoint().x(), this->height() - event->position().toPoint().y() - 1};
     float ratio[2] = {0};
     this->computeRatio(ratio, screenPos, chart);
     float min_[2];
@@ -2116,17 +2119,17 @@ void VTKChartWidget::mouseMoveEvent(QMouseEvent* event)
 #if (((VTK_MAJOR_VERSION == 5) && (VTK_MINOR_VERSION >= 10)) || (VTK_MAJOR_VERSION >= 6))
     mouse.SetInteractor(0); // Because the constructor doesn't set the interactor member to NULL.
 #endif
-    mouse.Button = vtkContextMouseEvent::LEFT_BUTTON;
+    mouse.SetButton(vtkContextMouseEvent::LEFT_BUTTON);
     for (int i = 0 ; i < this->mp_CurrentChartData->chartNumber() ; ++i)
     {
       chart = this->mp_CurrentChartData->chart(i);
       float pos[2] = {0.0f, 0.0f};
       this->applyRatio(pos, ratio, chart);
-      mouse.Pos = vtkVector2f(pos[0], pos[1]);
+      mouse.SetPos(vtkVector2f(pos[0], pos[1]));
       chart->GetAxis(vtkAxis::BOTTOM)->GetPoint1(min_);
       min[0] = static_cast<int>(min_[0]); min[1] = static_cast<int>(min_[2]);
-      mouse.ScreenPos = vtkVector2i(min[0]+offsetMousePos[0], min[1]+offsetMousePos[1]);
-      mouse.LastScreenPos = vtkVector2i(min[0]+offsetMouseLastPos[0], min[1]+offsetMouseLastPos[1]);
+      mouse.SetScreenPos(vtkVector2i(min[0]+offsetMousePos[0], min[1]+offsetMousePos[1]));
+      mouse.SetLastScreenPos(vtkVector2i(min[0]+offsetMouseLastPos[0], min[1]+offsetMouseLastPos[1]));
       chart->MouseMoveEvent(mouse);
     }
     this->m_OldMousePosition = event->pos();
@@ -2145,9 +2148,9 @@ void VTKChartWidget::wheelEvent(QWheelEvent* event)
   if ((this->mp_CurrentChartData != NULL) && (this->mp_CurrentChartData->chartNumber() > 1) && ((event->modifiers() & Qt::AltModifier) == Qt::AltModifier))
   {
     btk::VTKChartTimeSeries* chart = 0;
-    if ((chart = this->focusedPlotArea(event->pos())) == NULL)
+    if ((chart = this->focusedPlotArea(event->position().toPoint())) == NULL)
       return;
-    int screenPos[2] = {event->pos().x(), this->height() - event->pos().y() - 1};
+    int screenPos[2] = {event->position().toPoint().x(), this->height() - event->position().toPoint().y() - 1};
     float ratio[2] = {0};
     this->computeRatio(ratio, screenPos, chart);
     vtkContextMouseEvent mouse;
@@ -2159,16 +2162,16 @@ void VTKChartWidget::wheelEvent(QWheelEvent* event)
       chart = this->mp_CurrentChartData->chart(i);
       float pos[2] = {0.0f, 0.0f};
       this->applyRatio(pos, ratio, chart);
-      mouse.Pos = vtkVector2f(pos[0], pos[1]);
+      mouse.SetPos(vtkVector2f(pos[0], pos[1]));
       chart->SetZoomMode((event->modifiers() & Qt::ShiftModifier) == Qt::ShiftModifier ? btk::VTKChartTimeSeries::HORIZONTAL : btk::VTKChartTimeSeries::BOTH);
-      chart->MouseWheelEvent(mouse, (event->delta() > 0) ? 1 : -1); // Because default deltas used by VTK are (-1,1). The use of Qt values (-2,2) can break the zoom mode
+      chart->MouseWheelEvent(mouse, (event->angleDelta().y() > 0) ? 1 : -1); // Because default deltas used by VTK are (-1,1). The use of Qt values (-2,2) can break the zoom mode
     }
   }
   else
   {
     // FIX for VTK 5.8
 #if ((VTK_MAJOR_VERSION == 5) && (VTK_MINOR_VERSION < 10))
-    btk::VTKChartTimeSeries* chart = this->focusedPlotArea(event->pos());
+    btk::VTKChartTimeSeries* chart = this->focusedPlotArea(event->position().toPoint());
     if (chart != 0)
       chart->SetZoomMode((event->modifiers() & Qt::ShiftModifier) == Qt::ShiftModifier ? btk::VTKChartTimeSeries::HORIZONTAL : btk::VTKChartTimeSeries::BOTH);
 #endif
@@ -2182,7 +2185,7 @@ btk::VTKChartTimeSeries* VTKChartWidget::focusedChart(const QPoint& pos) const
   if (this->mp_CurrentChartData != NULL)
   {
     vtkContextMouseEvent mouse;
-    mouse.ScreenPos = vtkVector2i(pos.x(), this->height() - pos.y());
+    mouse.SetScreenPos(vtkVector2i(pos.x(), this->height() - pos.y()));
     for (int i = 0 ; i < this->mp_CurrentChartData->chartNumber() ; ++i)
     {
       chart = this->mp_CurrentChartData->chart(i);
@@ -2200,7 +2203,7 @@ btk::VTKChartTimeSeries* VTKChartWidget::focusedPlotArea(const QPoint& pos) cons
   if (this->mp_CurrentChartData != NULL)
   {
     vtkContextMouseEvent mouse;
-    mouse.ScreenPos = vtkVector2i(pos.x(), this->height() - pos.y() - 1);
+    mouse.SetScreenPos(vtkVector2i(pos.x(), this->height() - pos.y() - 1));
     for (int i = 0 ; i < this->mp_CurrentChartData->chartNumber() ; ++i)
     {
       chart = this->mp_CurrentChartData->chart(i);

@@ -37,7 +37,7 @@
 
 #include <btkMacro.h>
 
-#include <QtGui>
+#include <QtWidgets>
 #include <QLinearGradient>
 #include <QFontMetrics>
 
@@ -51,7 +51,7 @@ static const int TopMargin = 10;
 static const int BottomMargin = 30;
 static const int LeftMargin = 60;
 static const int RightMargin = 30;
-#ifdef Q_WS_WIN
+#ifdef Q_OS_WIN
 static const qreal EventRelativePosY = 13.0;
 static const qreal EventSymbolSize = 15.0;
 static const QFont EventFont = QFont("Lucida Sans Unicode", 14);
@@ -248,7 +248,7 @@ void TimeEventBarWidget::paintEvent(QPaintEvent* event)
   // Text for the ticks
   for (int i = 0 ; i < this->m_TicksLabel.count() ; ++i)
   {
-    int wTextFrame = this->m_Fm.width(this->m_TicksLabel[i]);
+    int wTextFrame = this->m_Fm.horizontalAdvance(this->m_TicksLabel[i]);
     painter.drawText(LeftMargin + this->m_Ticks[i] * this->m_UnitStep - wTextFrame / 2, h + TopMargin + 10, wTextFrame, 20, Qt::AlignHCenter | Qt::AlignTop, this->m_TicksLabel[i]);
   }
   
@@ -616,13 +616,13 @@ void TimeEventBarWidget::updateInternals()
     }
   }
   
-  int wTextFrame = this->m_Fm.width(m_TicksLabel[0]);
-  int wTextFrameTemp = this->m_Fm.width(m_TicksLabel[1]);
+  int wTextFrame = this->m_Fm.horizontalAdvance(m_TicksLabel[0]);
+  int wTextFrameTemp = this->m_Fm.horizontalAdvance(m_TicksLabel[1]);
   int xTemp = LeftMargin + this->m_Ticks[1] * this->m_UnitStep - wTextFrameTemp / 2;
   if (xTemp <= (LeftMargin + wTextFrame / 2 + 5))
     this->m_TicksLabel[1] = "";
-  wTextFrameTemp = this->m_Fm.width(m_TicksLabel[numTicks-2]);
-  wTextFrame = this->m_Fm.width(m_TicksLabel[numTicks-1]);
+  wTextFrameTemp = this->m_Fm.horizontalAdvance(m_TicksLabel[numTicks-2]);
+  wTextFrame = this->m_Fm.horizontalAdvance(m_TicksLabel[numTicks-1]);
   xTemp = LeftMargin + this->m_Ticks[numTicks - 2] * this->m_UnitStep - wTextFrameTemp / 2;
   if (xTemp + wTextFrameTemp >= (xMax - wTextFrame / 2 - 15))
     this->m_TicksLabel[numTicks-2] = "";

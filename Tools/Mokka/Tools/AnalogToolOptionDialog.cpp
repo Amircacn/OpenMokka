@@ -101,7 +101,7 @@ void AnalogToolOptionDialog::initialize(ToolsData* data)
   QTreeWidgetItem* analogsRoot = new QTreeWidgetItem(QStringList(QString("Analog channels")));
   analogsRoot->setFont(0, f);
   analogsRoot->setIcon(0, analogIcon);
-  analogsRoot->setFlags(Qt::ItemIsUserCheckable | Qt::ItemIsEnabled | Qt::ItemIsTristate);
+  analogsRoot->setFlags(Qt::ItemIsUserCheckable | Qt::ItemIsEnabled | Qt::ItemIsAutoTristate);
   this->treeWidget->blockSignals(true);
   this->treeWidget->addTopLevelItem(analogsRoot);
   QTreeWidgetItem* visibleItem = 0;

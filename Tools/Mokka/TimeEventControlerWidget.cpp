@@ -37,6 +37,7 @@
 #include "Acquisition.h"
 #include "NewEventDialog.h"
 
+#include <QActionGroup>
 #include <QMenu>
 #include <QKeyEvent>
 
@@ -71,7 +72,7 @@ TimeEventControlerWidget::TimeEventControlerWidget(QWidget* parent)
   this->actionZoomUnzoomRegionOfInterest->setEnabled(false);
   this->setEnabledInsertEventActions(false);
   // Shortcuts
-  this->actionEditSelectedEvents->setShortcut(QKeySequence(Qt::ControlModifier + Qt::Key_E));
+  this->actionEditSelectedEvents->setShortcut(QKeySequence(Qt::ControlModifier | Qt::Key_E));
   this->actionRemoveSelectedEvents->setShortcut(QKeySequence::Delete);
   this->actionNextEvent->setShortcut(QKeySequence::MoveToNextWord);
   this->actionPreviousEvent->setShortcut(QKeySequence::MoveToPreviousWord);
@@ -293,7 +294,9 @@ bool TimeEventControlerWidget::eventItemData(int index, int& typeId, int& frame,
     return false;
   typeId = evt->iconId;
   frame = this->timeEventBar->m_EventItems[index].ptr->frame;
-  this->timeEventBar->m_EventItems[index].color.getRgbF(&rgb[0], &rgb[1], &rgb[2]);
+  float r = 0.0f, g = 0.0f, b = 0.0f;
+  this->timeEventBar->m_EventItems[index].color.getRgbF(&r, &g, &b);
+  rgb[0] = r; rgb[1] = g; rgb[2] = b;
   side = this->timeEventBar->m_EventItems[index].contextId;
   return true;
 };
@@ -952,7 +955,7 @@ QPoint TimeEventControlerWidget::eventDialogGlobaPos(const NewEventDialog* ned) 
   so.titleBarState = 1;		// kThemeStateActive
   so.titleBarFlags = Qt::Window;
   int titleBarHeight = wStyle->pixelMetric(QStyle::PM_TitleBarHeight,&so,ned);
-#if defined(Q_WS_MAC) // see http://bugreports.qt.nokia.com/browse/QTBUG-13475
+#if defined(Q_OS_MAC) // see http://bugreports.qt.nokia.com/browse/QTBUG-13475
   titleBarHeight -= 4;
 #endif
   QRect thisRect = this->rect();

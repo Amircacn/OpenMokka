@@ -55,7 +55,7 @@ public:
   
   void initialize();
   btk::VTKChartTimeSeries* chart() const {return this->mp_Chart;};
-  void setChart(vtkstd::vector<vtkStdString>& units, btk::VTKChartTimeSeries* chart);
+  void setChart(std::vector<vtkStdString>& units, btk::VTKChartTimeSeries* chart);
   
 protected:
   void keyPressEvent(QKeyEvent* event);

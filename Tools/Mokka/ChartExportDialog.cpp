@@ -39,6 +39,7 @@
 #include <QFileDialog>
 #include <QScrollBar>
 #include <QPainter>
+#include <QPainterPath>
 
 #include <QMessageBox>
 

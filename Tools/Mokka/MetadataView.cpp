@@ -47,11 +47,11 @@ MetadataView::MetadataView(QWidget* parent)
   QStandardItem* lockHeader = new QStandardItem(QIcon(QString::fromUtf8(":/Resources/Images/lock.png")), "");
   this->mp_Model->setHorizontalHeaderItem(1, lockHeader);
   QHeaderView* header = this->header();
-  header->setMovable(false);
+  header->setSectionsMovable(false);
   header->resizeSection(1, 25);
-  header->setResizeMode (1, QHeaderView::Fixed);
+  header->setSectionResizeMode(1, QHeaderView::Fixed);
   header->resizeSection(4, 16);
-  header->setResizeMode (4, QHeaderView::Fixed);
+  header->setSectionResizeMode(4, QHeaderView::Fixed);
   // Connection
   connect(this->mp_Model, SIGNAL(itemChanged(QStandardItem*)), this, SLOT(dispatchChangement(QStandardItem*)));
   

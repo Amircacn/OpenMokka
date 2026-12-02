@@ -163,7 +163,7 @@ AbstractTool::RunState RemoveAnalogOffset::run(ToolCommands* cmds, ToolsData* co
       btk::SubAcquisitionFilter::Pointer subAnalogs = btk::SubAcquisitionFilter::New();
       subAnalogs->SetInput(data->acquisition()->btkAcquisition());
       subAnalogs->SetFramesIndex(framesIndex[0], framesIndex[1]);
-      subAnalogs->SetExtractionOption(btk::SubAcquisitionFilter::AnalogsOnly, ids.toStdList());
+      subAnalogs->SetExtractionOption(btk::SubAcquisitionFilter::AnalogsOnly, std::list<int>(ids.begin(), ids.end()));
       subAnalogs->Update();
       analogs = subAnalogs->GetOutput()->GetAnalogs();
       

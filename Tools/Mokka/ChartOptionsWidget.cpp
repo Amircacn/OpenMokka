@@ -50,12 +50,12 @@ ChartOptionsWidget::ChartOptionsWidget(QWidget* parent)
   this->resize(215,250);
   
   QHeaderView* header = this->plotTable->horizontalHeader();
-  header->setMovable(false);
+  header->setSectionsMovable(false);
   header->resizeSection(2, 25);
-  header->setResizeMode(2, QHeaderView::Fixed);
+  header->setSectionResizeMode(2, QHeaderView::Fixed);
   header->resizeSection(1, 25);
-  header->setResizeMode(1, QHeaderView::Fixed);
-  header->setResizeMode(0, QHeaderView::Stretch);
+  header->setSectionResizeMode(1, QHeaderView::Fixed);
+  header->setSectionResizeMode(0, QHeaderView::Stretch);
   
   this->gridLayout->setAlignment(Qt::AlignJustify | Qt::AlignVCenter);
   
@@ -83,7 +83,7 @@ ChartOptionsWidget::ChartOptionsWidget(QWidget* parent)
 #ifdef Q_OS_WIN
   // Fix for Windows XP (and vista?) which doesn't redraw correctly the options.
   // The side effect is that you can see the modification only when the lineedit loose the focus or when you press Enter.
-  if (QSysInfo::windowsVersion() < QSysInfo::WV_WINDOWS7)
+  if (false)
   {
     this->chartTitleLineEdit->installEventFilter(this);
     connect(this->chartTitleLineEdit, SIGNAL(editingFinished()), this, SLOT(emitChartTitleChanged()));
@@ -281,7 +281,7 @@ void ChartOptionsWidget::setLineColor()
   // Force the widget to be shown as it disappear when the color dialog is shown
 #ifdef Q_OS_WIN
   // Fix for Windows XP (and vista?) which doesn't redraw correctly the options.
-  if (QSysInfo::windowsVersion() >= QSysInfo::WV_WINDOWS7)
+  if (true)
     this->setVisible(true);
 #else
   this->setVisible(true);
@@ -337,7 +337,7 @@ bool ChartOptionsWidget::event(QEvent* event)
 {
 #ifdef Q_OS_WIN
   // Fix for Windows XP (and vista?) which doesn't redraw correctly the options.
-  if (QSysInfo::windowsVersion() < QSysInfo::WV_WINDOWS7)
+  if (false)
   {
     if ((event->type() == QEvent::Hide) && !this->m_FixUpdateWindowsXP)
     {

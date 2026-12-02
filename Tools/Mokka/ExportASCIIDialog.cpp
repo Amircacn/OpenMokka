@@ -81,7 +81,7 @@ void ExportASCIIDialog::fillPoints(QTreeWidgetItem* markersRoot, QTreeWidgetItem
   this->pointsTreeWidget->blockSignals(true);
   QTreeWidgetItem* points = new QTreeWidgetItem(QStringList() << "Points");
   QFont f = points->font(0); f.setBold(true); points->setFont(0,f);
-  points->setFlags(Qt::ItemIsUserCheckable | Qt::ItemIsEnabled | Qt::ItemIsTristate);
+  points->setFlags(Qt::ItemIsUserCheckable | Qt::ItemIsEnabled | Qt::ItemIsAutoTristate);
   points->setCheckState(0, Qt::Checked);
   this->pointsTreeWidget->addTopLevelItem(points);
   points->setExpanded(true);
@@ -100,7 +100,7 @@ void ExportASCIIDialog::fillPoints(QTreeWidgetItem* markersRoot, QTreeWidgetItem
     if (!(*itR)->isHidden())
     {
       QTreeWidgetItem* items = (*itR)->clone();
-      items->setFlags(Qt::ItemIsUserCheckable | Qt::ItemIsEnabled | Qt::ItemIsTristate);
+      items->setFlags(Qt::ItemIsUserCheckable | Qt::ItemIsEnabled | Qt::ItemIsAutoTristate);
       items->setCheckState(0, Qt::Checked);
       points->addChild(items);
       items->setExpanded(true);
@@ -123,7 +123,7 @@ void ExportASCIIDialog::fillForcePlates(QTreeWidgetItem* forcePlatesRoot)
   if (!forcePlatesRoot->isHidden())
   {
     QTreeWidgetItem* forceplates = forcePlatesRoot->clone();
-    forceplates->setFlags(Qt::ItemIsUserCheckable | Qt::ItemIsEnabled | Qt::ItemIsTristate);
+    forceplates->setFlags(Qt::ItemIsUserCheckable | Qt::ItemIsEnabled | Qt::ItemIsAutoTristate);
     forceplates->setCheckState(0, Qt::Checked);
     this->forcePlatesTreeWidget->addTopLevelItem(forceplates);
     forceplates->setExpanded(true);
@@ -131,7 +131,7 @@ void ExportASCIIDialog::fillForcePlates(QTreeWidgetItem* forcePlatesRoot)
     {
       QTreeWidgetItem* child = forceplates->child(i);
       child->setCheckState(0, Qt::Checked);
-      child->setFlags(Qt::ItemIsUserCheckable | Qt::ItemIsEnabled | Qt::ItemIsTristate);
+      child->setFlags(Qt::ItemIsUserCheckable | Qt::ItemIsEnabled | Qt::ItemIsAutoTristate);
       child->setExpanded(true);
       for (int j = 0 ; j < child->childCount() ; ++j)
       {
@@ -150,7 +150,7 @@ void ExportASCIIDialog::fillAnalogs(QTreeWidgetItem* analogsRoot)
   if (!analogsRoot->isHidden())
   {
     QTreeWidgetItem* analogs = analogsRoot->clone();
-    analogs->setFlags(Qt::ItemIsUserCheckable | Qt::ItemIsEnabled | Qt::ItemIsTristate);
+    analogs->setFlags(Qt::ItemIsUserCheckable | Qt::ItemIsEnabled | Qt::ItemIsAutoTristate);
     analogs->setCheckState(0, Qt::Checked);
     this->analogsTreeWidget->addTopLevelItem(analogs);
     analogs->setExpanded(true);
