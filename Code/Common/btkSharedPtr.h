@@ -50,8 +50,14 @@ namespace btk // For documentation purpose
 };
 // TODO: Need to add the experimental case with  GCC 4.3 (-std=c++0x) 
 //       Use BTK_USE_GCC_EXPERIMENTAL for this
+#if (__cplusplus >= 201103L) || (defined(_MSC_VER) && _MSC_VER >= 1900)
+  #include <memory>
+  namespace btk {
+    #define SharedPtr std::shared_ptr
+  };
+  using std::static_pointer_cast;
 /* Native header */
-#if defined(__GNUC__) && (__GNUC__ > 3)
+#elif defined(__GNUC__) && (__GNUC__ > 3)
   #if defined(HAVE_SYS_TR1_MEMORY_H) && !defined(BTK_USE_GCC_EXPERIMENTAL)
      #include <tr1/memory>
     namespace btk { 

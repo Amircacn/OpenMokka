@@ -1,8 +1,10 @@
-# First release build with CMAKE 2.6.2.
-# The prior versions of CMAKE have not been tested
-CMAKE_MINIMUM_REQUIRED(VERSION 2.6.2)
+CMAKE_MINIMUM_REQUIRED(VERSION 3.16)
 # BTK: Biomechanical ToolKit
 PROJECT(BTK)
+
+SET(CMAKE_CXX_STANDARD 17)
+SET(CMAKE_CXX_STANDARD_REQUIRED ON)
+SET(CMAKE_CXX_EXTENSIONS OFF)
 
 # BTK version number.
 SET(BTK_VERSION_MAJOR 0)
@@ -73,15 +75,31 @@ IF(NOT BTK_USE_VISSUPPORT)
 ENDIF(NOT BTK_USE_VISSUPPORT)
 CMAKE_DEPENDENT_OPTION(BTK_USE_VTK "Build VTK support." OFF "BTK_USE_VISSUPPORT" OFF)
 IF(BTK_USE_VTK)
-  FIND_PACKAGE(VTK REQUIRED)
-  SET(VTK_MAJOR_REQUIRED_VERSION 5)
-  SET(VTK_MINOR_REQUIRED_VERSION 8)
-  IF((${VTK_MAJOR_VERSION} LESS ${VTK_MAJOR_REQUIRED_VERSION}) OR ((${VTK_MAJOR_VERSION} EQUAL ${VTK_MAJOR_REQUIRED_VERSION}) AND (${VTK_MINOR_VERSION} LESS ${VTK_MINOR_REQUIRED_VERSION})))
-      MESSAGE(FATAL_ERROR "VTK ${VTK_MAJOR_REQUIRED_VERSION}.${VTK_MINOR_REQUIRED_VERSION} or greater required")
-  ENDIF((${VTK_MAJOR_VERSION} LESS ${VTK_MAJOR_REQUIRED_VERSION}) OR ((${VTK_MAJOR_VERSION} EQUAL ${VTK_MAJOR_REQUIRED_VERSION}) AND (${VTK_MINOR_VERSION} LESS ${VTK_MINOR_REQUIRED_VERSION})))
-  IF((${VTK_MAJOR_VERSION} EQUAL 5) AND (${VTK_MINOR_VERSION} EQUAL 8))
-      MESSAGE(STATUS "WARNING: Even if the code works with VTK 5.8, small glitches are visible in charts (e.g. the first item plotted has for effect to initially display the boundaries in Mokka). It is advised to compile Mokka with VTK 5.10 or greater")
-  ENDIF((${VTK_MAJOR_VERSION} EQUAL 5) AND (${VTK_MINOR_VERSION} EQUAL 8))
+  FIND_PACKAGE(VTK REQUIRED COMPONENTS
+    CommonCore
+    CommonDataModel
+    CommonColor
+    CommonExecutionModel
+    CommonMath
+    CommonTransforms
+    FiltersCore
+    FiltersGeneral
+    FiltersSources
+    RenderingCore
+    RenderingOpenGL2
+    RenderingContext2D
+    RenderingContextOpenGL2
+    RenderingFreeType
+    RenderingAnnotation
+    InteractionStyle
+    InteractionWidgets
+    GUISupportQt
+    ChartsCore
+    ViewsCore
+    ViewsContext2D
+    ViewsQt
+    RenderingQt
+  )
 ELSE(BTK_USE_VTK)
   SET(BTK_VTKSUPPORT_NO_DOCUMENTATION ${BTK_SOURCE_DIR}/Code/VisSupport/VTK)
 ENDIF(BTK_USE_VTK)
@@ -152,10 +170,10 @@ IF(NOT BTK_NO_LIBRARY_VERSION)
      )
 ENDIF(NOT BTK_NO_LIBRARY_VERSION)
 
-# Must be included after the setting of BUILD_SHARED_LIBS: strange behavior when VTK is used (Overwrite default include directories, etc.).
-IF(BTK_USE_VTK)
+# Modern VTK (>=9) uses target-based linking instead of VTK_USE_FILE.
+IF(BTK_USE_VTK AND DEFINED VTK_USE_FILE AND VTK_VERSION VERSION_LESS "9.0")
   INCLUDE(${VTK_USE_FILE})
-ENDIF(BTK_USE_VTK)
+ENDIF()
 
 # ------------------------------------------------------------------------
 # INSTALLATION VARIABLES
@@ -276,7 +294,9 @@ ENDIF(BUILD_TESTING)
 ADD_SUBDIRECTORY(Utilities)
 
 # Wrapping
-ADD_SUBDIRECTORY(Wrapping)
+IF(EXISTS "${BTK_SOURCE_DIR}/Wrapping")
+  ADD_SUBDIRECTORY(Wrapping)
+ENDIF()
 # PYTHON wrapping
 OPTION(BTK_WRAP_PYTHON "Wrap BTK classes into Python (Require SWIG 2.x)." OFF)
 IF(BTK_WRAP_PYTHON)
@@ -383,20 +403,11 @@ ENDIF(NOT BTK_INSTALL_NO_DEVELOPMENT)
 CONFIGURE_FILE(${BTK_CMAKE_MODULE_PATH}/UseBTK.cmake.in
                ${BTK_BINARY_DIR}/UseBTK.cmake COPYONLY IMMEDIATE)
 
-# Save the compiler settings so another project can import them.
-INCLUDE(${CMAKE_ROOT}/Modules/CMakeExportBuildSettings.cmake)
-CMAKE_EXPORT_BUILD_SETTINGS(${BTK_BINARY_DIR}/BTKBuildSettings.cmake)
-
-# Save library dependencies.
-EXPORT_LIBRARY_DEPENDENCIES(${BTK_BINARY_DIR}/BTKLibraryDepends.cmake)
-
 # Create the BTKConfig.cmake file containing the BTK configuration.
 INCLUDE (${BTK_CMAKE_MODULE_PATH}/btkGenerateBTKConfig.cmake)
 
 IF(NOT BTK_INSTALL_NO_DEVELOPMENT)
   INSTALL(FILES
-    ${BTK_BINARY_DIR}/BTKBuildSettings.cmake
-    ${BTK_BINARY_DIR}/BTKLibraryDepends.cmake
     ${BTK_CMAKE_MODULE_PATH}/FindBTK.cmake
     ${BTK_BINARY_DIR}/UseBTK.cmake
     DESTINATION ${BTK_INSTALL_SHARE_DIR_CM24}

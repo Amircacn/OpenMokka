@@ -20,7 +20,7 @@ namespace Open3DMotion
 		XMLReadingMachineLegacy();
 
 	public:
-		virtual TreeValue* ReadValue(const pugi::xml_node& element) throw(XMLReadException);
+		virtual TreeValue* ReadValue(const pugi::xml_node& element) /*throw*/;
 
 	public:
 

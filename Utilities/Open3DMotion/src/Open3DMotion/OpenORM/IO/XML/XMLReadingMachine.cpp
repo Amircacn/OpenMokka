@@ -43,7 +43,7 @@ namespace Open3DMotion
 		return xml_class->ReadValue(*this, element);
 	}
 
-	TreeValue* XMLReadingMachine::ReadValue(const pugi::xml_node& xml_element) throw(XMLReadException)
+	TreeValue* XMLReadingMachine::ReadValue(const pugi::xml_node& xml_element) /*throw*/
 	{
 		for (std::vector<ReadWriteXML*>::const_iterator iter_element( element.begin() ); iter_element != element.end(); iter_element++)
 		{

@@ -19,9 +19,9 @@
 #include <stddef.h>
 #endif
 
-#ifdef __GNUC__
+#if defined(__GNUC__) && !defined(_WIN32)
 #define _stricmp strcasecmp
-#define _finite isfinite
+#define _finite std::isfinite
 #endif
 
 namespace Open3DMotion

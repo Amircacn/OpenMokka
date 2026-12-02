@@ -14,14 +14,14 @@ namespace Open3DMotion
 	{
 	}
 
-	void BSONInputStreamSTL::SkipBytes(UInt32 count)  throw(BSONReadException)
+	void BSONInputStreamSTL::SkipBytes(UInt32 count)  /*throw*/
 	{
 		input.seekg(count, std::ios::cur);
 		if (input.fail())
 			throw BSONReadException("error skipping bytes in BSON stream");
 	}
 
-	void BSONInputStreamSTL::ReadBinary(void* binary, UInt32 size)  throw(BSONReadException)
+	void BSONInputStreamSTL::ReadBinary(void* binary, UInt32 size)  /*throw*/
 	{
 		input.read((char*)binary, size);
 		if (input.fail())
