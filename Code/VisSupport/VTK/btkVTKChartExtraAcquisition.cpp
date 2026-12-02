@@ -40,9 +40,7 @@
 #include <vtkPen.h>
 #include <vtkBrush.h>
 #include <vtkContext2D.h>
-#include <vtkOpenGLContextDevice2D.h>
 #include <vtkAxis.h>
-#include <vtkgl.h>
 
 namespace btk
 {
@@ -272,52 +270,9 @@ namespace btk
           painter->GetPen()->SetOpacity(191);
           painter->GetPen()->SetWidth(this->m_EventLineWidth);
           float valX = pt1X[0] + (frameIndex - this->XAxis->GetMinimum()) * scaleX;
-          // Because VTK 5.6 doesn't give the possibilty to set the line factor given by OpenGL, it is 
-          // necessary to modify the OpenGL device directly.
-          vtkOpenGLContextDevice2D* device = vtkOpenGLContextDevice2D::SafeDownCast(painter->GetDevice());
-          if (device != NULL)
-          {
-            float x[4] = {valX, pt1X[1], valX, pt2Y[1]};
-            device->SetColor4(painter->GetPen()->GetColor());
-            device->SetLineWidth(painter->GetPen()->GetWidth());
-            device->SetPointSize(painter->GetPen()->GetWidth());
-            // Code adapted to set the line type factor
-            if (painter->GetPen()->GetLineType() == vtkPen::SOLID_LINE)
-              glDisable(GL_LINE_STIPPLE);
-            else
-              glEnable(GL_LINE_STIPPLE);
-            GLushort pattern = 0x0000;
-            switch (painter->GetPen()->GetLineType())
-            {
-            case vtkPen::NO_PEN:
-              pattern = 0x0000;
-              break;
-            case vtkPen::DASH_LINE:
-              pattern = 0x00FF;
-              break;
-            case vtkPen::DOT_LINE:
-              pattern = 0x0101;
-              break;
-            case vtkPen::DASH_DOT_LINE:
-              pattern = 0x0C0F;
-              break;
-            case vtkPen::DASH_DOT_DOT_LINE:
-              pattern = 0x1C47;
-              break;
-            default:
-              pattern = 0x0000;
-            }
-            glLineStipple(this->m_EventLineTypeFactor, pattern);
-            // Draw the line
-            device->DrawPoly(&x[0], 2);
-          }
-          else
-            painter->DrawLine(valX, pt1X[1], valX, pt2Y[1]);
+          painter->DrawLine(valX, pt1X[1], valX, pt2Y[1]);
         }
       }
-      // The line stipple must be disabled. Otherwise, under Windows XP, the next drawn line will use it (even if another pen is given).
-      glDisable(GL_LINE_STIPPLE);
-      glLineStipple(1, 0x0000);
     }
     // 6. Paint the frame line and its bounds
     // 6.1 Bounds

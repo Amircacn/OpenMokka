@@ -36,7 +36,7 @@
 #include "btkVTKGRFsFramesSource.h"
 #include "btkVTKDataObjectAdapter.h"
 
-#include <vtkstd/vector>
+#include <vector>
 #include <vtkPolyData.h>
 #include <vtkInformation.h>
 #include <vtkInformationVector.h>
@@ -52,14 +52,14 @@ namespace btk
    * @class VTKGRFsFramesSource::VTKGRFsComponents btkVTKGRFsFramesSource.h
    * @brief Store ground reaction forces vector as vector of vtkPolyData
    */
-  class VTKGRFsFramesSource::VTKGRFsComponents : public vtkstd::vector<vtkCellArray*>
+  class VTKGRFsFramesSource::VTKGRFsComponents : public std::vector<vtkCellArray*>
   {};
   
   /**
    * @class VTKGRFsFramesSource::VTKGRFsPathPath btkVTKGRFsFramesSource.h
    * @brief List of ids representing ground reaction forces' path.
    */
-  class VTKGRFsFramesSource::VTKGRFsPathPath : public vtkstd::vector<vtkIdList*>
+  class VTKGRFsFramesSource::VTKGRFsPathPath : public std::vector<vtkIdList*>
   {};
   
   /** 
@@ -117,9 +117,7 @@ namespace btk
    * Creates a VTKGRFsFramesSource object and return it as a pointer.
    */
   vtkStandardNewMacro(VTKGRFsFramesSource);
-  vtkCxxRevisionMacro(VTKGRFsFramesSource, "$Revision: 0.1 $");
-  
-  /**
+/**
    * Prints only the Superclass information.
    */
   void VTKGRFsFramesSource::PrintSelf(ostream& os, vtkIndent indent)
@@ -134,7 +132,7 @@ namespace btk
   {
     VTKDataObjectAdapter* inObject = VTKDataObjectAdapter::New();
     inObject->SetBTKDataObject(input);
-    this->vtkPolyDataAlgorithm::SetInput(inObject);
+    this->vtkPolyDataAlgorithm::SetInputData(inObject);
     inObject->Delete();
   };
   
@@ -390,8 +388,8 @@ namespace btk
     if (this->mp_GRFsComponents->size() != 0)
     {
       int t = 0;
-      if (outInfo->Has(vtkStreamingDemandDrivenPipeline::UPDATE_TIME_STEPS()))
-        t = static_cast<int>(outInfo->Get(vtkStreamingDemandDrivenPipeline::UPDATE_TIME_STEPS())[0]);
+      if (outInfo->Has(vtkStreamingDemandDrivenPipeline::UPDATE_TIME_STEP()))
+        t = static_cast<int>(outInfo->Get(vtkStreamingDemandDrivenPipeline::UPDATE_TIME_STEP()));
       if (this->m_ButterflyActivated)
       {
         if (t < this->m_LastCachedFrame)
@@ -405,7 +403,7 @@ namespace btk
           for (int i = this->m_LastCachedFrame+1 ; i <= t ; ++i)
           {
             vtkCellArray* GRFs = vtkCellArray::SafeDownCast(this->mp_GRFsComponents->operator[](i));
-            vtkIdType* pts = 0;
+            const vtkIdType* pts = 0;
             vtkIdType npts = 0;
             for (GRFs->InitTraversal() ; GRFs->GetNextCell(npts,pts) ; )
             {
@@ -432,7 +430,7 @@ namespace btk
         if (this->mp_GRFsPathActivated->GetValue(i) == 0)
           continue;
         vtkIdType npts;
-        vtkIdType* pts;
+        const vtkIdType* pts;
         this->mp_GRFsPathIds->operator[](i)->InitTraversal();
         while (this->mp_GRFsPathIds->operator[](i)->GetNextCell(npts, pts))
           trajectoryIds->InsertNextCell(npts, pts);

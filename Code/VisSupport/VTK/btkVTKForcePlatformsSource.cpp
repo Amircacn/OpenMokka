@@ -67,9 +67,7 @@ namespace btk
    * Creates a VTKForcePlatformsSource object and return it as a pointer.
    */
   vtkStandardNewMacro(VTKForcePlatformsSource);
-  vtkCxxRevisionMacro(VTKForcePlatformsSource, "$Revision: 0.1 $");
-  
-  /**
+/**
    * Prints only Superclass informations.
    */
   void VTKForcePlatformsSource::PrintSelf(ostream& os, vtkIndent indent)
@@ -84,7 +82,7 @@ namespace btk
   {
     VTKDataObjectAdapter* inObject = VTKDataObjectAdapter::New();
     inObject->SetBTKDataObject(input);
-    this->vtkPolyDataAlgorithm::SetInput(inObject);
+    this->vtkPolyDataAlgorithm::SetInputData(inObject);
     inObject->Delete();
   };
   
@@ -189,7 +187,7 @@ namespace btk
     vtkMatrix4x4* pose = vtkMatrix4x4::New();
     vtkTransform* transform = vtkTransform::New();
     vtkTransformPolyDataFilter* axesTransform = vtkTransformPolyDataFilter::New();
-    axesTransform->SetInput(axesGenerator->GetOutput());
+    axesTransform->SetInputData(axesGenerator->GetOutput());
     axesTransform->SetTransform(transform);
     vtkUnsignedCharArray* axesColors = vtkUnsignedCharArray::New();
     axesColors->SetNumberOfComponents(3);
@@ -223,7 +221,7 @@ namespace btk
       pts->Delete();
       forcePlatform->SetPolys(polys);
       polys->Delete();
-      append1->AddInput(forcePlatform);
+      append1->AddInputData(forcePlatform);
       forcePlatform->Delete();
       // Output #1: Axes
       Eigen::Matrix<double, 3, 3> R;
@@ -282,7 +280,7 @@ namespace btk
       vtkPolyData* axes = vtkPolyData::New();
       axes->DeepCopy(axesTransform->GetOutput());
       axes->GetCellData()->SetScalars(axesColors);
-      append2->AddInput(axes);
+      append2->AddInputData(axes);
       axes->Delete();
       // Output #2: Index
       if (input->GetItemNumber() > 1)
@@ -313,7 +311,7 @@ namespace btk
         // Rotation
         vtkPolyData* index = vtkPolyData::New();
         index->DeepCopy(indexScale->GetOutput());
-        indexTransform->SetInput(index);
+        indexTransform->SetInputData(index);
         pose->Identity();
         R.col(2) *= -1.0; // Reorient Z axis as for force platforms it is always defined as negative.
         if (R.col(1).sum() <= 0)
@@ -333,7 +331,7 @@ namespace btk
         bbIndex.SetBounds(indexTransform->GetOutput()->GetBounds());
         double bbIndexCenter[3]; bbIndex.GetCenter(bbIndexCenter);
         double bbForcePlateCenter[3]; bbForcePlate.GetCenter(bbForcePlateCenter);
-        indexTransform->SetInput(index);
+        indexTransform->SetInputData(index);
         pose->Identity();
         for (int i = 0 ; i < 3 ; ++i)
           pose->SetElement(i, 3, (bbForcePlateCenter[i] - bbIndexCenter[i]));
@@ -343,7 +341,7 @@ namespace btk
         index = vtkPolyData::New();
         index->DeepCopy(indexTransform->GetOutput());
         // Append
-        append3->AddInput(index);
+        append3->AddInputData(index);
         index->Delete();
       }
     }

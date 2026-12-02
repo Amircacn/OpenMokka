@@ -48,7 +48,6 @@
 #include <vtkVector.h>
 #include <vtkStdString.h>
 
-#include <vtkgl.h>
 
 #include "btkVTKOpenGLContextDevice2D_p.h"
 

@@ -75,9 +75,7 @@ namespace btk
    * Creates a VTKGroundSource object and return it as a pointer.
    */
   vtkStandardNewMacro(VTKGroundSource);
-  vtkCxxRevisionMacro(VTKGroundSource, "$Revision: 0.1 $");
-  
-  /**
+/**
    * Prints only Superclass informations.
    */
   void VTKGroundSource::PrintSelf(ostream& os, vtkIndent indent)
@@ -92,7 +90,7 @@ namespace btk
   {
     VTKDataObjectAdapter* inObject = VTKDataObjectAdapter::New();
     inObject->SetBTKDataObject(input);
-    this->vtkPolyDataAlgorithm::SetInput(inObject);
+    this->vtkPolyDataAlgorithm::SetInputData(inObject);
     inObject->Delete();
   };
   

@@ -59,7 +59,8 @@ namespace btk
     BTK_VTK_EXPORT virtual bool Paint(vtkContext2D* painter);
     BTK_VTK_EXPORT virtual bool PaintLegend(vtkContext2D* painter, const vtkRectf& rect, int legendIndex);
     
-    BTK_VTK_EXPORT virtual vtkIdType GetNearestPoint(const vtkVector2f& point, const vtkVector2f& tolerance, vtkVector2f* location);
+    using vtkPlotPoints::GetNearestPoint;
+    BTK_VTK_EXPORT virtual vtkIdType GetNearestPoint(const vtkVector2f& point, const vtkVector2f& tolerance, vtkVector2f* location, vtkIdType* segmentId) override;
     
   protected:
     BTK_VTK_EXPORT VTKPlotCycle();

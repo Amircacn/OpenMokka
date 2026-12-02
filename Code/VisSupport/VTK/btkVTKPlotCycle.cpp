@@ -160,9 +160,9 @@ namespace btk
    * Returns the index of the data series with which the point is associated or -1.
    * If in the cycle mode, then it is also checked than location is in the cycles.
    */
-  vtkIdType VTKPlotCycle::GetNearestPoint(const vtkVector2f& point, const vtkVector2f& tolerance, vtkVector2f* location)
+  vtkIdType VTKPlotCycle::GetNearestPoint(const vtkVector2f& point, const vtkVector2f& tolerance, vtkVector2f* location, vtkIdType* segmentId)
   {
-    vtkIdType index = this->vtkPlotPoints::GetNearestPoint(point, tolerance, location);
+    vtkIdType index = this->vtkPlotPoints::GetNearestPoint(point, tolerance, location, segmentId);
     if (this->m_CyclicDrawingMode && (this->mp_CyclesBoundaries != NULL) && (index != -1))
     {
       int numCycles = this->mp_CyclesBoundaries->GetNumberOfTuples() / 4;

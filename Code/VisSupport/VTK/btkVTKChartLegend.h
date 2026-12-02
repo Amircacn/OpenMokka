@@ -46,7 +46,7 @@ namespace btk
   {
   public:
     BTK_VTK_EXPORT static VTKChartLegend* New();
-    vtkExportedTypeRevisionMacro(VTKChartLegend, vtkChartLegend, BTK_VTK_EXPORT);
+    vtkTypeMacro(VTKChartLegend, vtkChartLegend);
     
     virtual ~VTKChartLegend();
     

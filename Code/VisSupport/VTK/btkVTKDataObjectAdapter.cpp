@@ -54,9 +54,7 @@ namespace btk
    * Creates a VTKDataObjectAdapter object and return it as a pointer.
    */
   vtkStandardNewMacro(VTKDataObjectAdapter);
-  vtkCxxRevisionMacro(VTKDataObjectAdapter, "$Revision: 0.1 $");
-
-  /**
+/**
    * Prints only the Superclass information.
    */
   void VTKDataObjectAdapter::PrintSelf(ostream& os, vtkIndent indent)
@@ -68,7 +66,7 @@ namespace btk
    * Method overloaded to use the BTK pipeline update mechanism inside the VTK 
    * update mechanism.
    */
-  unsigned long int VTKDataObjectAdapter::GetMTime()
+  vtkMTimeType VTKDataObjectAdapter::GetMTime()
   {
     if (this->mp_Data.get() != 0)
     {

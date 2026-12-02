@@ -156,7 +156,7 @@ namespace btk
               s->Scale(actor->GetScale());
               frustum->SetTransform(s);
               extractGeometry->SetImplicitFunction(frustum);
-              extractGeometry->SetInput(mapper->GetInput());
+              extractGeometry->SetInputData(mapper->GetInput());
               extractGeometry->Update();
               vtkPolyData* selection = extractGeometry->GetOutput();
               vtkIdTypeArray* inputPointIds = vtkIdTypeArray::SafeDownCast(selection->GetPointData()->GetArray("MarkersIds"));
@@ -178,7 +178,7 @@ namespace btk
               fs->SetPlanes(frustum);
               fs->Update();
               vtkPolyDataMapper* mapper = vtkPolyDataMapper::New();
-              mapper->SetInput(fs->GetOutput());
+              mapper->SetInputData(fs->GetOutput());
               vtkProperty* prop = vtkProperty::New();
               prop->SetColor(1, 0.0, 0.0);
               prop->SetRepresentation(VTK_WIREFRAME);

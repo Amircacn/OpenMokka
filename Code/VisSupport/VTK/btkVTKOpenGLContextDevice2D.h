@@ -36,7 +36,6 @@
 #ifndef __btkVTKOpenGLContextDevice2D_h
 #define __btkVTKOpenGLContextDevice2D_h
 
-#include <vtkOpenGLContextDevice2D.h>
 
 namespace btk
 {

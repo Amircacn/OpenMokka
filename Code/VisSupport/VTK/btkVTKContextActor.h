@@ -43,6 +43,14 @@
   #define vtkGetObjectMacro(name,type) type* Get##name();
 #endif
 
+#include <vtkVersion.h>
+#if VTK_MAJOR_VERSION >= 6
+  #include <vtkContextActor.h>
+  namespace btk
+  {
+    typedef vtkContextActor VTKContextActor;
+  }
+#else
 #include <vtkProp.h>
 
 class vtkContext2D;
@@ -82,6 +90,6 @@ namespace btk
     void operator=(const VTKContextActor& );  // Not implemented.
   };
 }
+#endif
 
-
-#endif  __btkVTKContextActor_h
+#endif // __btkVTKContextActor_h

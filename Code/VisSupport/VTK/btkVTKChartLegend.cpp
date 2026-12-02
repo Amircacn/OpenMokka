@@ -51,7 +51,7 @@
   #include <vtkStringArray.h>
 #endif
 
-#include <vtkstd/vector>
+#include <vector>
 
 // No choice to add this code as VTK define it in the CXX file.
 //! @cond
@@ -63,7 +63,7 @@ class vtkChartLegend::Private
    
    vtkVector2f Point;
    vtkWeakPointer<vtkChart> Chart;
-   vtkstd::vector<vtkPlot*> ActivePlots;
+   std::vector<vtkPlot*> ActivePlots;
 };
 //! @endcond
 
@@ -88,9 +88,7 @@ namespace btk
    * Constructs a VTKChartLegend object and return it as a pointer.
    */
   vtkStandardNewMacro(VTKChartLegend);
-  vtkCxxRevisionMacro(VTKChartLegend, "$Revision: 0.1 $");
-  
-  /**
+/**
    * Destructor.
    */
   VTKChartLegend::~VTKChartLegend()
@@ -157,7 +155,7 @@ namespace btk
     // Now draw a box for the legend.
     painter->ApplyPen(this->Pen.GetPointer());
     painter->ApplyBrush(this->Brush.GetPointer());
-    painter->DrawRect(this->Rect.X(), this->Rect.Y(), this->Rect.Width(), this->Rect.Height());
+    painter->DrawRect(this->Rect.GetX(), this->Rect.GetY(), this->Rect.GetWidth(), this->Rect.GetHeight());
 
     painter->ApplyTextProp(this->LabelProperties.GetPointer());
 
@@ -167,9 +165,9 @@ namespace btk
     painter->ComputeStringBounds("The", stringBounds->GetData());
     float baseHeight = stringBounds[1].GetY();
 
-    vtkVector2f pos(this->Rect.X() + this->Padding + this->SymbolWidth,
-                    this->Rect.Y() + this->Rect.Height() - this->Padding - floor(height));
-    vtkRectf rect(this->Rect.X() + this->Padding, pos.Y(),
+    vtkVector2f pos(this->Rect.GetX() + this->Padding + this->SymbolWidth,
+                    this->Rect.GetY() + this->Rect.GetHeight() - this->Padding - floor(height));
+    vtkRectf rect(this->Rect.GetX() + this->Padding, pos.GetY(),
                   this->SymbolWidth-3, ceil(height));
 
     // Draw all of the legend labels and marks
@@ -187,12 +185,12 @@ namespace btk
         vtkStdString testString = labels->GetValue(l);
         testString += "T";
         painter->ComputeStringBounds(testString, stringBounds->GetData());
-        painter->DrawString(pos.X(), rect.Y() + (baseHeight-stringBounds[1].Y()),
+        painter->DrawString(pos.GetX(), rect.GetY() + (baseHeight-stringBounds[1].GetY()),
                             labels->GetValue(l));
 
         // Paint the legend mark and increment out y value.
         this->Storage->ActivePlots[i]->PaintLegend(painter, rect, l);
-        rect.SetY(rect.Y() - height - this->Padding);
+        rect.SetY(rect.GetY() - height - this->Padding);
       }
     }
 #else
@@ -211,13 +209,13 @@ namespace btk
       if (this->Storage->ActivePlots[i]->GetLabel())
       {
         painter->ComputeStringBounds(this->Storage->ActivePlots[i]->GetLabel(), stringBounds->GetData());
-        if (stringBounds[1].X() > sizeText[0])
-          sizeText[0] = stringBounds[1].X();
+        if (stringBounds[1].GetX() > sizeText[0])
+          sizeText[0] = stringBounds[1].GetX();
       }
     }
     // Compute the maximum height for the text.
     painter->ComputeStringBounds("Typo", stringBounds->GetData()); // String containing ascender and descender glyphs.
-    sizeText[1] = stringBounds[1].Y();
+    sizeText[1] = stringBounds[1].GetY();
     
     // if (this->GetTransform() != NULL)
     // {
@@ -228,7 +226,7 @@ namespace btk
     float spacing[2] = {(this->mp_PaddingGeometry[0] + this->mp_PaddingGeometry[2]) * 0.5f, (this->mp_PaddingGeometry[1] + this->mp_PaddingGeometry[3]) * 0.5f};
     
     // Figure out the size of the legend box and store locally.
-    vtkRectf box(this->Storage->Point.X(), this->Storage->Point.Y(), // LEFT BOTTOM by default
+    vtkRectf box(this->Storage->Point.GetX(), this->Storage->Point.GetY(), // LEFT BOTTOM by default
                  sizeText[0] + this->mp_PaddingGeometry[0] + this->mp_PaddingGeometry[2] + spacing[0] + static_cast<float>(this->SymbolWidth),
                  this->Storage->ActivePlots.size() * sizeText[1] + (this->Storage->ActivePlots.size() - 1) * spacing[1] + this->mp_PaddingGeometry[1] + this->mp_PaddingGeometry[3]);
     // Adapt the corner to be the left bottom point independantly of the anchor
@@ -252,7 +250,7 @@ namespace btk
 
     // Draw all of the legend labels and marks
     painter->ComputeStringBounds("ascT", stringBounds->GetData()); // String without descender glyph.
-    float baseHeight = stringBounds[1].Y();
+    float baseHeight = stringBounds[1].GetY();
     for(size_t i = 0; i < this->Storage->ActivePlots.size(); ++i)
     {
       if (this->Storage->ActivePlots[i]->GetLabel())
@@ -267,7 +265,7 @@ namespace btk
         {
           vtkStdString testString = this->Storage->ActivePlots[i]->GetLabel(); testString += "T";
           painter->ComputeStringBounds(testString, stringBounds->GetData());
-          painter->DrawString(pt[0], pt[1] - (stringBounds[1].Y() - baseHeight), this->Storage->ActivePlots[i]->GetLabel());
+          painter->DrawString(pt[0], pt[1] - (stringBounds[1].GetY() - baseHeight), this->Storage->ActivePlots[i]->GetLabel());
         }
         else
           painter->DrawString(pt[0], pt[1], this->Storage->ActivePlots[i]->GetLabel());

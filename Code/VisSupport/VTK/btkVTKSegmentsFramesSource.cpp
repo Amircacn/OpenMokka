@@ -41,7 +41,7 @@
 #include <vtkInformationVector.h>
 #include <vtkObjectFactory.h>
 #include <vtkStreamingDemandDrivenPipeline.h>
-#include <vtkstd/vector>
+#include <vector>
 #include <vtkCellArray.h>
 #include <vtkCellData.h>
 
@@ -110,9 +110,7 @@ namespace btk
    * Creates a VTKSegmentsFramesSource object and return it as a pointer.
    */
   vtkStandardNewMacro(VTKSegmentsFramesSource);
-  vtkCxxRevisionMacro(VTKSegmentsFramesSource, "$Revision: 0.1 $");
-  
-  /**
+/**
    * Prints Superclass informations.
    */
   void VTKSegmentsFramesSource::PrintSelf(ostream& os, vtkIndent indent)
@@ -127,7 +125,7 @@ namespace btk
   {
     VTKDataObjectAdapter* inObject = VTKDataObjectAdapter::New();
     inObject->SetBTKDataObject(input);
-    this->vtkPolyDataAlgorithm::SetInput(inObject);
+    this->vtkPolyDataAlgorithm::SetInputData(inObject);
     inObject->Delete();
   };
   
@@ -507,8 +505,8 @@ namespace btk
     vtkPolyData* outputBis = vtkPolyData::SafeDownCast(outInfoBis->Get(vtkDataObject::DATA_OBJECT()));
     
     int frameIndex = 0;
-    if (outInfo->Has(vtkStreamingDemandDrivenPipeline::UPDATE_TIME_STEPS()))
-      frameIndex = static_cast<int>(outInfo->Get(vtkStreamingDemandDrivenPipeline::UPDATE_TIME_STEPS())[0]);
+    if (outInfo->Has(vtkStreamingDemandDrivenPipeline::UPDATE_TIME_STEP()))
+      frameIndex = static_cast<int>(outInfo->Get(vtkStreamingDemandDrivenPipeline::UPDATE_TIME_STEP()));
       
     int markerNumber = 0;
     int linkNumber = 0;

@@ -51,7 +51,7 @@
   #include <vtkAxisExtended.h>
 #endif
 
-#include <vtksys/ios/sstream>
+#include <sstream>
 
 namespace btk
 {
@@ -108,9 +108,7 @@ namespace btk
    * Constructs a VTKAxis object and return it as a pointer.
    */
   vtkStandardNewMacro(VTKAxis);
-  vtkCxxRevisionMacro(VTKAxis, "$Revision: 0.1 $");
-  
-  /**
+/**
    * Destructor.
    */
   VTKAxis::~VTKAxis()
@@ -225,7 +223,7 @@ namespace btk
         return; // if axis do not have a valid tickinterval - return
       else
       {
-        if (this->LogScale && !this->LogScaleReasonable)
+        if (this->LogScale && !this->LogScaleActive)
         {
           // If logartihmic axis is enabled and log scale is not reasonable
           // then TickInterval was calculated for linear scale but transformed
@@ -285,7 +283,7 @@ namespace btk
     {
       // Regenerate the tick marks/positions if necessary
       // Calculate where the first tick mark should be drawn
-      if (this->LogScale && !this->LogScaleReasonable)
+      if (this->LogScale && !this->LogScaleActive)
       {
         // Since the TickInterval may have changed due to moved axis we need to
         // recalculte TickInterval
@@ -354,7 +352,7 @@ namespace btk
     // Draw this axis
     painter->DrawLine(this->Point1[0], this->Point1[1], this->Point2[0], this->Point2[1]);
     
-    if (this->m_TitleVisible && this->Title && !this->Title.empty())
+    if (this->m_TitleVisible && !this->Title.empty())
     {
       int x = 0;
       int y = 0;
@@ -588,7 +586,7 @@ namespace btk
 
     // We generate a logarithmic scale when logarithmic axis is activated and the
     // order of magnitude of the axis is higher than 0.6.
-    if (this->LogScale && this->LogScaleReasonable)
+    if (this->LogScale && this->LogScaleActive)
     {
       // We calculate the first tick mark for lowest order of magnitude.
       // and the last for the highest order of magnitude.
@@ -782,13 +780,13 @@ namespace btk
   
   void VTKAxis::StringifyTickValue(double value)
   {
-    vtksys_ios::ostringstream ostr;
+    std::ostringstream ostr;
     ostr.imbue(std::locale::classic());
     ostr.precision(4); // FIXME: Find a better way to limit the possible overlap due to the use of the ticks' scale
     if (this->Notation > 0)
       ostr.precision(this->Precision);
     if (this->Notation == 1)
-      ostr.setf(vtksys_ios::ios::scientific, vtksys_ios::ios::floatfield);
+      ostr.setf(std::ios::scientific, std::ios::floatfield);
     else if (this->Notation == 2)
       ostr.setf(ios::fixed, ios::floatfield);
     ostr << value;

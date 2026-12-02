@@ -43,7 +43,7 @@
 #include <vtkObjectFactory.h>
 #include <vtkStreamingDemandDrivenPipeline.h>
 #include <vtkPointData.h>
-#include <vtkstd/vector>
+#include <vector>
 #include <vtkCellArray.h>
 
 namespace btk
@@ -52,28 +52,28 @@ namespace btk
    * @class VTKMarkersFramesSource::VTKMarkersCoordinates btkVTKMarkersFramesSource.h
    * @brief Store markers' frames as a vector of vtkPolyData.
    */
-  class VTKMarkersFramesSource::VTKMarkersCoordinates : public vtkstd::vector<vtkPolyData*>
+  class VTKMarkersFramesSource::VTKMarkersCoordinates : public std::vector<vtkPolyData*>
   {};
 
   /**
    * @class VTKMarkersFramesSource::VTKMarkersIds btkVTKMarkersFramesSource.h
    * @brief Store markers' visibility for each frame.
    */
-  class VTKMarkersFramesSource::VTKMarkersIds : public vtkstd::vector<vtkIntArray*>
+  class VTKMarkersFramesSource::VTKMarkersIds : public std::vector<vtkIntArray*>
   {};
   
   /**
    * @class VTKMarkersFramesSource::VTKTrajectoryIds btkVTKMarkersFramesSource.h
    * @brief Store markers' visibility for each frame.
    */
-  class VTKMarkersFramesSource::VTKTrajectoryIds : public vtkstd::vector<vtkCellArray*>
+  class VTKMarkersFramesSource::VTKTrajectoryIds : public std::vector<vtkCellArray*>
   {};
   
   /**
    * @class VTKMarkersFramesSource::VTKTrajectoryPath btkVTKMarkersFramesSource.h
    * @brief List of ids representing markers' path.
    */
-  class VTKMarkersFramesSource::VTKTrajectoryPath : public vtkstd::vector<vtkIdList*>
+  class VTKMarkersFramesSource::VTKTrajectoryPath : public std::vector<vtkIdList*>
   {};
   
   /** 
@@ -132,9 +132,7 @@ namespace btk
    * Creates a VTKMarkersFramesSource object and return it as a pointer.
    */
   vtkStandardNewMacro(VTKMarkersFramesSource);
-  vtkCxxRevisionMacro(VTKMarkersFramesSource, "$Revision: 0.1 $");
-  
-  /**
+/**
    * Prints Superclass informations.
    */
   void VTKMarkersFramesSource::PrintSelf(ostream& os, vtkIndent indent)
@@ -154,7 +152,7 @@ namespace btk
   {
     VTKDataObjectAdapter* inObject = VTKDataObjectAdapter::New();
     inObject->SetBTKDataObject(input);
-    this->vtkPolyDataAlgorithm::SetInput(port, inObject);
+    this->vtkPolyDataAlgorithm::SetInputData(port, inObject);
     inObject->Delete();
   };
 
@@ -698,13 +696,13 @@ namespace btk
     if (this->mp_MarkersCoordinates->size() != 0)
     {
       int index = 0;
-      if (outInfo->Has(vtkStreamingDemandDrivenPipeline::UPDATE_TIME_STEPS()))
-        index = static_cast<int>(outInfo->Get(vtkStreamingDemandDrivenPipeline::UPDATE_TIME_STEPS())[0]);
+      if (outInfo->Has(vtkStreamingDemandDrivenPipeline::UPDATE_TIME_STEP()))
+        index = static_cast<int>(outInfo->Get(vtkStreamingDemandDrivenPipeline::UPDATE_TIME_STEP()));
       vtkPolyData* markers = this->mp_MarkersCoordinates->operator[](index);
       vtkIntArray* existingMarkers = this->mp_ExistingMarkers->operator[](index);
 
       // Visible markers generation
-      this->mp_MarkersGenerator->SetInput(markers);
+      this->mp_MarkersGenerator->SetInputData(markers);
       this->mp_MarkersGenerator->Modified();
       this->mp_MarkersGenerator->SetExistingMarkers(existingMarkers);
       this->mp_MarkersGenerator->Update();
@@ -719,7 +717,7 @@ namespace btk
           if (this->mp_TrajectoryMarkers->GetValue(i))
           {
             vtkIdType npts;
-            vtkIdType* pts;
+            const vtkIdType* pts;
             this->mp_TrajectoryIds->operator[](i)->InitTraversal();
             while (this->mp_TrajectoryIds->operator[](i)->GetNextCell(npts, pts))
               trajectoryIds->InsertNextCell(npts, pts);
