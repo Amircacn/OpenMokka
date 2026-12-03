@@ -174,6 +174,7 @@ public:
   void resetMarkersConfiguration(const QList<int>& ids, const QList<bool>& visibles, const QList<bool>& trajectories, const QList<double>& radii, const QList<QColor>& colors);
   int createAveragedMarker(const QList<int>& markerIds);
   int generateNewPointId();
+  void emitPointsValuesChanged(const QVector<int>& ids);
   
   int analogFrameNumber() const {return this->mp_BTKAcquisition->GetAnalogFrameNumber();}
   int analogSamplePerPointFrame() const {return this->mp_BTKAcquisition->GetNumberAnalogSamplePerFrame();};
@@ -245,6 +246,7 @@ signals:
   void markersConfigurationReset(const QList<int>& ids, const QList<bool>& visibles, const QList<bool>& trajectories, const QList<double>& radii, const QList<QColor>& colors);
   void pointsRemoved(const QList<int>& ids, const QList<Point*>& points);
   void pointsInserted(const QList<int>& ids, const QList<Point*>& points);
+  void pointsValuesChanged(const QVector<int>& ids);
   void analogLabelChanged(int id, const QString& label);
   void analogsDescriptionChanged(const QVector<int>& ids, const QVector<QString>& descs);
   void analogsUnitChanged(const QVector<int>& ids, const QVector<QString>& units);

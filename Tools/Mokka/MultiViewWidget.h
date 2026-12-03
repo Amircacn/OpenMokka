@@ -216,6 +216,7 @@ private slots:
   void changeMarkerTrajectoryLength();
   void changeForceButterflyActivation();
   void updateAnalogValuesModification(const QVector<int>& ids);
+  void updatePointValuesModification(const QVector<int>& ids);
   void addChartCycleSettingAction();
   void updateChartCycleSettingActions();
   void updateChartCycleSettingAction(int index);

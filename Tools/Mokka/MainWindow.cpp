@@ -61,6 +61,7 @@
 
 #include "ToolsData.h"
 #include "ToolsManager.h"
+#include "RibbonToolbarWidget.h"
 
 #include <algorithm>
 #include <btkASCIIFileWriter.h>
@@ -289,6 +290,39 @@ MainWindow::MainWindow(QWidget* parent)
   this->menuEdit->insertAction(this->actionCut, actionUndo);
   this->menuEdit->insertAction(this->actionCut, actionRedo);
   this->menuEdit->insertSeparator(this->actionCut);
+
+  // Fixed MS Word-style Ribbon Toolbar at top
+  this->mp_RibbonToolbar = new RibbonToolbarWidget(
+      this->mp_ToolsManager,
+      this->action_FileOpen,
+      this->actionSave,
+      this->actionSave_As,
+      this->actionReloadFile,
+      actionUndo,
+      actionRedo,
+      this->actionExportC3D,
+      this->actionExportASCII,
+      this->actionToolCreateMarker,
+      this->actionToolComputeMarkerDistance,
+      this->actionToolComputeMarkerAngle,
+      this->actionLayout3DOnly,
+      this->actionLayout3DVerbose,
+      this->actionLayout3DCharts,
+      actionModelDockView,
+      actionInformationsDockView,
+      this->actionViewMetadata,
+      this->actionPreferences,
+      this->timeEventControler->actionZoomUnzoomRegionOfInterest,
+      this->timeEventControler->actionCropRegionOfInterest,
+      this->timeEventControler->actionReframeFromOne,
+      this->multiView->forceButterflyActivationAction(),
+      this->mp_ModelDock->newSegmentAction(),
+      this);
+  this->addToolBar(Qt::TopToolBarArea, this->mp_RibbonToolbar);
+  this->menuView->addSeparator();
+  QAction* actionRibbonView = this->mp_RibbonToolbar->toggleViewAction();
+  actionRibbonView->setText(tr("Show Ribbon Toolbar"));
+  this->menuView->addAction(actionRibbonView);
 
   // Qt Signal/Slot connection
   // Acquisition
@@ -615,7 +649,7 @@ void MainWindow::checkSoftwareUpdateStartup()
 #if defined(Q_OS_WIN) || defined(Q_OS_MAC)
   #if defined(NDEBUG)
     QSettings settings;
-    if (settings.value("Preferences/checkUpdateStartup", true).toBool())
+    if (settings.value("Preferences/checkUpdateStartup", false).toBool())
       this->mp_Updater->checkUpdate(true);
   #endif
 #endif
@@ -3061,7 +3095,7 @@ void MainWindow::readSettings()
   double defaultPlotLineWidth = settings.value("defaultPlotLineWidth", 1.0).toDouble();
   int showChartEvent = settings.value("showChartEvent", 0).toInt();
   int chartUnitAxisX = settings.value("chartUnitAxisX", 0).toInt();
-  bool checkUpdateStartup = settings.value("checkUpdateStartup", true).toBool();
+  bool checkUpdateStartup = settings.value("checkUpdateStartup", false).toBool();
   bool developmentChannelSubscription = settings.value("developmentChannelSubscription", false).toBool();
   settings.endGroup();
   this->mp_Preferences->lastDirectory = this->m_LastDirectory;

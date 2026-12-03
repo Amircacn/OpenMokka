@@ -54,12 +54,19 @@ SET(Mokka_CPP
   ToolsData.cpp
   ToolsManager.cpp
   Tools/AnalogToolOptionDialog.cpp
+  Tools/AutoGaitCycleTool.cpp
+  Tools/EmgForceTools.cpp
+  Tools/EnhancedExportTool.cpp
   Tools/FilterAnalog.cpp
+  Tools/FilterMarkersTool.cpp
   Tools/GaitEventDetection.cpp
+  Tools/GapFillTool.cpp
+  Tools/MarkerSetLabelingTool.cpp
   Tools/RectifyAnalog.cpp
   Tools/RemoveAnalogOffset.cpp
   Tools/ScaleAnalog.cpp
   Tools/SmoothAnalog.cpp
+  RibbonToolbarWidget.cpp
   UndoCommands.cpp
   UpdateManager.cpp
   UpdateManager_controller.cpp
@@ -106,11 +113,16 @@ SET(Mokka_H
   TimeEventControlerWidget.h
   ToolsManager.h
   Tools/AnalogToolOptionDialog.h
+  Tools/AutoGaitCycleTool.h
   Tools/FilterAnalogDialog.h
+  Tools/FilterMarkersTool.h
   Tools/GaitEventDetectionDialog.h
+  Tools/GapFillTool.h
+  Tools/MarkerSetLabelingTool.h
   Tools/RemoveAnalogOffsetDialog.h
   Tools/ScaleAnalogDialog.h
   Tools/SmoothAnalogDialog.h
+  RibbonToolbarWidget.h
   UpdateManager.h
   UpdateManager_p.h
   Viz3DWidget.h
@@ -189,8 +201,18 @@ ELSEIF(APPLE)
   SET_SOURCE_FILES_PROPERTIES("${MOKKA_ICON}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
 ENDIF(WIN32)
 
+ADD_LIBRARY(MokkaBiomech STATIC
+  Biomech/SignalProcessing.cpp
+  Biomech/GapFilling.cpp
+  Biomech/GaitAnalysis.cpp
+  Biomech/MarkerSet.cpp
+)
+TARGET_INCLUDE_DIRECTORIES(MokkaBiomech PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Biomech)
+TARGET_LINK_LIBRARIES(MokkaBiomech PUBLIC BTKCommon BTKBasicFilters Qt6::Core Qt6::Gui)
+
 ADD_EXECUTABLE(Mokka ${GUI} ${MOKKA_ICON} ${Mokka_UI_H} ${Mokka_MOC} ${Mokka_RCC} ${Mokka_CPP})
 TARGET_LINK_LIBRARIES(Mokka
+  MokkaBiomech
   BTKCommon
   BTKIO
   BTKBasicFilters
@@ -224,6 +246,12 @@ VTK_MODULE_AUTOINIT(
     VTK::RenderingContextOpenGL2
     VTK::InteractionStyle
 )
+
+ADD_EXECUTABLE(MokkaBiomechTests Biomech/test_biomech.cpp)
+TARGET_LINK_LIBRARIES(MokkaBiomechTests PRIVATE MokkaBiomech Qt6::Core Qt6::Gui)
+
+ADD_EXECUTABLE(MokkaC3DPipelineTests Biomech/test_c3d_pipeline.cpp)
+TARGET_LINK_LIBRARIES(MokkaC3DPipelineTests PRIVATE MokkaBiomech BTKIO Qt6::Core Qt6::Gui)
 
 SET(MOKKA_HELP_DIR "${BTK_EXECUTABLE_PATH}/MokkaHelp")
 IF(APPLE)

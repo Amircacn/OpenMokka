@@ -43,6 +43,7 @@
 
 class MainWindow;
 class Acquisition;
+class Model;
 class ToolCommands;
 
 class QUndoCommand;
@@ -56,6 +57,8 @@ public:
   ~ToolsData();
   
   Acquisition* const acquisition() const;
+  Model* model() const;
+  MainWindow* mainWindow() const { return this->mp_MainWindow; };
   QList<int> explorerSelectedItems(ModelItemTypes type) const;
   ToolCommands* commands() const;
   

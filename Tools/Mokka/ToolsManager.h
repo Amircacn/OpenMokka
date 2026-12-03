@@ -76,6 +76,7 @@ public:
   // void addEventTool(QAction* action, AbstractTool* (*tool)(QWidget*)) {this->addTool(this->mp_EventMenu, action, tool);};
   
   void addTool(QMenu* menu, const QString& name, AbstractTool* (*tool)(QWidget*));
+  QAction* toolAction(const QString& name) const;
   
   void setActionsEnabled(bool enabled);
   

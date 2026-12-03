@@ -273,6 +273,56 @@ void RemovePoints::redo()
   this->m_Points = this->mp_Acquisition->takePoints(this->m_Ids);
 };
 
+// --------------- EditPointType ---------------
+EditPointType::EditPointType(Acquisition* acq, int id, Point::Type type, QUndoCommand* parent)
+: AcquisitionUndoCommand(parent), m_Id(id), m_Type(type)
+{
+  this->mp_Acquisition = acq;
+};
+
+void EditPointType::action()
+{
+  Point::Type temp = this->mp_Acquisition->pointType(this->m_Id);
+  this->mp_Acquisition->setPointType(this->m_Id, this->m_Type);
+  this->m_Type = temp;
+};
+
+// --------------- SetPointsValues ---------------
+SetPointsValues::SetPointsValues(Acquisition* acq, const QList<int>& ids,
+                                 QSharedPointer< QList<btk::Point::Values> > values,
+                                 QSharedPointer< QList<btk::Point::Residuals> > residuals,
+                                 QUndoCommand* parent)
+: AcquisitionUndoCommand(parent), m_Ids(ids.toVector()), mp_Values(values), mp_Residuals(residuals)
+{
+  this->mp_Acquisition = acq;
+};
+
+void SetPointsValues::action()
+{
+  int numPoints = this->mp_Acquisition->pointCount();
+  for (int i = 0 ; i < this->m_Ids.count() ; ++i)
+  {
+    QMap<int, Point*>::const_iterator it = this->mp_Acquisition->points().find(this->m_Ids[i]);
+    if (it != this->mp_Acquisition->points().end())
+    {
+      if ((*it)->btkidx < numPoints)
+      {
+        btk::PointCollection::Iterator itP = this->mp_Acquisition->btkAcquisition()->BeginPoint();
+        std::advance(itP, (*it)->btkidx);
+        qSwap((*itP)->GetValues(), this->mp_Values->operator[](i));
+        if (!this->mp_Residuals.isNull() && i < this->mp_Residuals->count())
+          qSwap((*itP)->GetResiduals(), this->mp_Residuals->operator[](i));
+        (*itP)->Modified();
+      }
+      else
+        qDebug("Invalid BTK point index. Impossible to set point's values.");
+    }
+    else
+      qDebug("Invalid point ID. Impossible to set point's values.");
+  }
+  this->mp_Acquisition->emitPointsValuesChanged(this->m_Ids);
+};
+
 // ----------------------------------------------- //
 //                  ANALOG EDITION                 //
 // ----------------------------------------------- //

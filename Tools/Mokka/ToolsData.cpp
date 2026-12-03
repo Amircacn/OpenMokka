@@ -55,6 +55,11 @@ Acquisition* const ToolsData::acquisition() const
   return this->mp_MainWindow->acquisition();
 }
 
+Model* ToolsData::model() const
+{
+  return this->mp_MainWindow->model();
+}
+
 QList<int> ToolsData::explorerSelectedItems(ModelItemTypes type) const
 {
   return this->mp_MainWindow->explorerSelectedItems(type);

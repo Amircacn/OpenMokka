@@ -1,0 +1,71 @@
+name: Windows Release Build (Portable & Installer)
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSYS2 UCRT64 Toolchain & Dependencies
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-eigen3
+            mingw-w64-ucrt-x86_64-qt6-base
+            mingw-w64-ucrt-x86_64-qt6-svg
+            mingw-w64-ucrt-x86_64-vtk
+            mingw-w64-ucrt-x86_64-nlohmann-json
+
+      - name: Configure & Build MokkaPro + Tests
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBTK_USE_VISSUPPORT=ON \
+            -DBTK_USE_VTK=ON \
+            -DBUILD_TOOLS=ON
+          cmake --build build --target Mokka MokkaBiomechTests MokkaC3DPipelineTests -j 4
+
+      - name: Run Biomechanics & C3D Pipeline Tests
+        run: |
+          ./build/bin/MokkaBiomechTests.exe
+          ./build/bin/MokkaC3DPipelineTests.exe
+
+      - name: Build Portable Bundle (.zip)
+        shell: pwsh
+        run: |
+          .\packaging\build_portable.ps1 -BuildDir "$PWD\build" -MsysBin "C:\msys64\ucrt64\bin" -OutDir "$PWD\dist" -Version "0.7.0"
+
+      - name: Build Windows Installer (.exe)
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          & $iscc /DMyAppVersion=0.7.0 ".\packaging\MokkaPro.iss"
+
+      - name: Upload Release Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: MokkaPro-win64-packages
+          path: |
+            dist/MokkaPro-*-win64-portable.zip
+            dist/MokkaPro-*-win64-setup.exe

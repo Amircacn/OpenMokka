@@ -124,3 +124,13 @@ void ToolsManager::addTool(QMenu* menu, QAction* action, AbstractTool* (*tool)(Q
   this->m_Tools.insert(action, tool);
   connect(action, SIGNAL(triggered()), this, SLOT(runTool()));
 };
+
+QAction* ToolsManager::toolAction(const QString& name) const
+{
+  for (QMap<QAction*,Tool>::const_iterator it = this->m_Tools.begin() ; it != this->m_Tools.end() ; ++it)
+  {
+    if (it.key()->text() == name)
+      return it.key();
+  }
+  return 0;
+};

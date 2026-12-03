@@ -55,6 +55,7 @@ class UpdateManager;
 class ChartDialog;
 class AcquisitionTool;
 class ToolsManager;
+class RibbonToolbarWidget;
 class ChartCycleSettingsManager;
 
 class QUndoStack;
@@ -73,6 +74,8 @@ public:
   void openFile(const QString& filename);
   
   Acquisition* acquisition() const;
+  Model* model() const { return this->mp_Model; };
+  ChartCycleSettingsManager* chartCycleSettingsManager() const { return this->mp_ChartCycleSettingsManager; };
   QList<int> explorerSelectedItems(ModelItemTypes type) const;
   void pushUndoCommand(QUndoCommand* cmd) const;
   QUndoStack* undoStack(int i) const;
@@ -254,6 +257,7 @@ private:
   UpdateManager* mp_Updater;
   Preferences* mp_Preferences;
   ToolsManager* mp_ToolsManager;
+  RibbonToolbarWidget* mp_RibbonToolbar;
 #ifdef Q_OS_MAC
   QMenuBar* mp_MacMenuBar;
 #endif

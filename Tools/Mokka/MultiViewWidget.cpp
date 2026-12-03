@@ -538,6 +538,7 @@ void MultiViewWidget::setAcquisition(Acquisition* acq)
   connect(this->mp_Acquisition, SIGNAL(firstFrameChanged(int)), this, SLOT(updateFramesIndex(int)));
   connect(this->mp_Acquisition, SIGNAL(videosDelayChanged(QVector<int>, QVector<qint64>)), this, SLOT(setVideoDelays(QVector<int>, QVector<qint64>)));
   connect(this->mp_Acquisition, SIGNAL(analogsValuesChanged(QVector<int>)), this, SLOT(updateAnalogValuesModification(QVector<int>)));
+  connect(this->mp_Acquisition, SIGNAL(pointsValuesChanged(QVector<int>)), this, SLOT(updatePointValuesModification(QVector<int>)));
 }
 
 void MultiViewWidget::setModel(Model* m)
@@ -1972,6 +1973,31 @@ void MultiViewWidget::updateAnalogValuesModification(const QVector<int>& ids)
     GRFs->SetPathVisibility(i, paths[i]);
   btk::VTKGRFsFramesSource::SafeDownCast((*this->mp_VTKProc)[VTK_GRFS])->GetOutput()->GetInformation()->Remove(vtkDataObject::DATA_TIME_STEP());
   
+  for (QList<AbstractView*>::const_iterator it = this->m_Views.begin() ; it != this->m_Views.end() ; ++it)
+  {
+    static_cast<ChartWidget*>(static_cast<CompositeView*>(*it)->view(CompositeView::Chart))->refreshPlots();
+    static_cast<CompositeView*>(*it)->render();
+  }
+};
+
+void MultiViewWidget::updatePointValuesModification(const QVector<int>& ids)
+{
+  Q_UNUSED(ids);
+  btk::VTKMarkersFramesSource* markers = btk::VTKMarkersFramesSource::SafeDownCast((*this->mp_VTKProc)[VTK_MARKERS]);
+  if (markers)
+  {
+    markers->Modified();
+    markers->Update();
+    markers->GetOutput()->GetInformation()->Remove(vtkDataObject::DATA_TIME_STEP());
+  }
+  btk::VTKSegmentsFramesSource* segments = btk::VTKSegmentsFramesSource::SafeDownCast((*this->mp_VTKProc)[VTK_SEGMENTS]);
+  if (segments)
+  {
+    segments->Modified();
+    segments->Update();
+    segments->GetOutput()->GetInformation()->Remove(vtkDataObject::DATA_TIME_STEP());
+  }
+  this->updateDisplay();
   for (QList<AbstractView*>::const_iterator it = this->m_Views.begin() ; it != this->m_Views.end() ; ++it)
   {
     static_cast<ChartWidget*>(static_cast<CompositeView*>(*it)->view(CompositeView::Chart))->refreshPlots();

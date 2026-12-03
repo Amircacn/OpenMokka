@@ -263,6 +263,42 @@ private:
   QList<Point*> m_Points;
 };
 
+// --------------- EditPointType ---------------
+class EditPointType : public AcquisitionUndoCommand
+{
+public:
+  EditPointType(Acquisition* acq, int id, Point::Type type, QUndoCommand* parent = 0);
+  virtual void undo() {this->action();};
+  virtual void redo() {this->action();};
+
+private:
+  Acquisition* mp_Acquisition;
+  int m_Id;
+  Point::Type m_Type;
+
+  void action();
+};
+
+// --------------- SetPointsValues ---------------
+class SetPointsValues : public AcquisitionUndoCommand
+{
+public:
+  SetPointsValues(Acquisition* acq, const QList<int>& ids,
+                  QSharedPointer< QList<btk::Point::Values> > values,
+                  QSharedPointer< QList<btk::Point::Residuals> > residuals,
+                  QUndoCommand* parent = 0);
+  virtual void undo() {this->action();};
+  virtual void redo() {this->action();};
+
+private:
+  Acquisition* mp_Acquisition;
+  QVector<int> m_Ids;
+  QSharedPointer< QList<btk::Point::Values> > mp_Values;
+  QSharedPointer< QList<btk::Point::Residuals> > mp_Residuals;
+
+  void action();
+};
+
 // ----------------------------------------------- //
 //                  ANALOG EDITION                 //
 // ----------------------------------------------- //

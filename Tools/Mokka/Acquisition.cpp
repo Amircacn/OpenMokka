@@ -430,6 +430,13 @@ void Acquisition::setPointLabel(int id, const QString& label)
   if (it != this->m_Points.end())
   {
     (*it)->label = label;
+    if (this->mp_BTKAcquisition && (*it)->btkidx >= 0 && (*it)->btkidx < this->mp_BTKAcquisition->GetPointNumber())
+    {
+      btk::PointCollection::Iterator itP = this->mp_BTKAcquisition->BeginPoint();
+      std::advance(itP, (*it)->btkidx);
+      (*itP)->SetLabel(label.toStdString());
+      (*itP)->Modified();
+    }
     emit pointLabelChanged(id, label);
   }
 };
@@ -776,6 +783,13 @@ void Acquisition::emitAnalogsValuesChanged(const QVector<int>& ids)
   this->btkGroundReactionWrenches()->Update();
   this->btkWrenchDirectionAngles()->Update();
   emit analogsValuesChanged(ids);
+};
+
+void Acquisition::emitPointsValuesChanged(const QVector<int>& ids)
+{
+  if (this->m_BTKProcesses.size() > BTK_SORTED_POINTS && this->m_BTKProcesses[BTK_SORTED_POINTS])
+    this->m_BTKProcesses[BTK_SORTED_POINTS]->Update();
+  emit pointsValuesChanged(ids);
 };
 
 int Acquisition::generateNewAnalogId()
