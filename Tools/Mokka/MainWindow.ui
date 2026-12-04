@@ -332,7 +332,7 @@
   </action>
   <action name="actionHelp">
    <property name="text">
-    <string>Mokka Help</string>
+    <string>User Manual (PDF)</string>
    </property>
   </action>
   <action name="actionImportAssistant">

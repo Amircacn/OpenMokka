@@ -23,13 +23,13 @@ BEGIN
   BEGIN
     BLOCK "040904E4"
     BEGIN
-      VALUE "CompanyName",      "Biomechanical ToolKit"
-      VALUE "FileDescription",  "Motion Kinematics & Kinetics Analyzer"
+      VALUE "CompanyName",      "OpenMokka Community (Based on BTK)"
+      VALUE "FileDescription",  "OpenMokka - Biomechanics Motion, EMG & Force Analyzer"
       VALUE "FileVersion",      VER_FILEVERSION_STR
-      VALUE "InternalName",     "Mokka"
-      VALUE "LegalCopyright",   "© 2009-2013 Arnaud Barré"
-      VALUE "OriginalFilename", "Mokka.exe"
-      VALUE "ProductName",      "Mokka"
+      VALUE "InternalName",     "OpenMokka"
+      VALUE "LegalCopyright",   "Open Source BSD-3-Clause (BTK/Mokka Base + Community Extensions)"
+      VALUE "OriginalFilename", "OpenMokka.exe"
+      VALUE "ProductName",      "OpenMokka"
       VALUE "ProductVersion",   VER_PRODUCTVERSION_STR
     END
   END

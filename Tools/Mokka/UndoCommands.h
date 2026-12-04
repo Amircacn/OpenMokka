@@ -299,6 +299,22 @@ private:
   void action();
 };
 
+// --------------- CreatePoints ---------------
+class CreatePoints : public AcquisitionUndoCommand
+{
+public:
+  CreatePoints(Acquisition* acq, const QList<int>& ids, btk::PointCollection::Pointer points, QUndoCommand* parent = 0);
+  ~CreatePoints();
+  virtual void undo();
+  virtual void redo();
+
+private:
+  Acquisition* mp_Acquisition;
+  QList<int> m_Ids;
+  QList<Point*> m_Points;
+  btk::PointCollection::Pointer mp_BTKPoints;
+};
+
 // ----------------------------------------------- //
 //                  ANALOG EDITION                 //
 // ----------------------------------------------- //

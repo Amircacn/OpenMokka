@@ -34,6 +34,7 @@ RibbonToolbarWidget::RibbonToolbarWidget(ToolsManager* toolsManager,
                                          QAction* actionReframe,
                                          QAction* actionButterfly,
                                          QAction* actionNewSegment,
+                                         QAction* actionHelp,
                                          QWidget* parent)
 : QToolBar(tr("Ribbon Toolbar"), parent)
 {
@@ -117,6 +118,7 @@ RibbonToolbarWidget::RibbonToolbarWidget(ToolsManager* toolsManager,
   if (actionReframe && actionReframe->icon().isNull()) actionReframe->setIcon(icAcqOpt);
   if (actionButterfly && actionButterfly->icon().isNull()) actionButterfly->setIcon(icFP);
   if (actionNewSegment && actionNewSegment->icon().isNull()) actionNewSegment->setIcon(QIcon(":/Resources/Images/link2.png"));
+  if (actionHelp && actionHelp->icon().isNull()) actionHelp->setIcon(icInfo);
 
   // Registered Tool Actions
   QAction* actMarkerSet   = this->safeToolAction(toolsManager, tr("Marker Set && Raw C3D Labeling..."), icMarkers, tr("Define MarkerSet, rename/swap/stitch trajectories, clean raw C3D"));
@@ -180,7 +182,7 @@ RibbonToolbarWidget::RibbonToolbarWidget(ToolsManager* toolsManager,
   buildTab(tr("View & Export"), {
       {tr("Export & Batch"), {actionExportC3D, actCycleCsv, actionExportASCII, actBatch}},
       {tr("Workspace Layouts"), {actionLayout3DOnly, actionLayout3DVerbose, actionLayout3DCharts}},
-      {tr("Inspect & Config"), {actionModelDock, actionInfoDock, actionMetadata, actionPrefs}}
+      {tr("Inspect & Manual"), {actionModelDock, actionInfoDock, actionMetadata, actionPrefs, actionHelp}}
   });
 
   this->addWidget(this->mp_Tabs);

@@ -1,5 +1,7 @@
 #include "GapFillTool.h"
 #include "../Acquisition.h"
+#include "../GapRangeDockWidget.h"
+#include "../MainWindow.h"
 #include "../Model.h"
 #include "../UndoCommands.h"
 
@@ -26,7 +28,7 @@ GapFillTool::GapFillTool(QWidget* parent)
 : AbstractTool("GapFill", parent)
 {}
 
-AbstractTool::RunState GapFillTool::run(ToolCommands* cmds, ToolsData* const data)
+AbstractTool::RunState GapFillTool::run(ToolCommands*, ToolsData* const data)
 {
   Acquisition* acq = data->acquisition();
   if (!acq || !acq->hasPoints())
@@ -35,12 +37,10 @@ AbstractTool::RunState GapFillTool::run(ToolCommands* cmds, ToolsData* const dat
                              tr("Load an acquisition with 3D markers first."));
     return Cancel;
   }
-  GapFillDialog dlg(acq, data->model(), cmds, this->parentWidget());
-  dlg.exec();
-  if (dlg.hasAppliedChanges())
+  if (data->mainWindow())
   {
-    TOOL_LOG_INFO("Marker gap filling applied.");
-    return Success;
+    data->mainWindow()->showGapRangeDock();
+    return Cancel;
   }
   return Cancel;
 }

@@ -2,7 +2,7 @@ param(
   [string]$BuildDir = "$PSScriptRoot\..\build-vtk",
   [string]$MsysBin = "C:\msys64\ucrt64\bin",
   [string]$OutDir = "$PSScriptRoot\..\dist",
-  [string]$Version = "0.7.0"
+  [string]$Version = "0.8.0"
 )
 
 $ErrorActionPreference = "Stop"
@@ -11,7 +11,7 @@ if (!(Test-Path $exePath)) {
   throw "Mokka.exe not found at $exePath. Build Mokka first."
 }
 
-$stageName = "MokkaPro-$Version-win64-portable"
+$stageName = "OpenMokka-$Version-win64-portable"
 $stageDir = Join-Path $OutDir $stageName
 if (Test-Path $stageDir) {
   Remove-Item $stageDir -Recurse -Force
@@ -28,6 +28,12 @@ if (Test-Path $helpSrc) {
 $helpAlt = Join-Path $BuildDir "bin\MokkaHelp"
 if ((Test-Path $helpAlt) -and !(Test-Path (Join-Path $stageDir "MokkaHelp"))) {
   Copy-Item $helpAlt -Destination (Join-Path $stageDir "MokkaHelp") -Recurse -Force
+}
+$manualPdf = Join-Path $PSScriptRoot "..\docs\OpenMokka_User_Manual.pdf"
+if (Test-Path $manualPdf) {
+  $helpDst = Join-Path $stageDir "MokkaHelp"
+  if (!(Test-Path $helpDst)) { New-Item -ItemType Directory -Path $helpDst -Force | Out-Null }
+  Copy-Item $manualPdf -Destination (Join-Path $helpDst "OpenMokka_User_Manual.pdf") -Force
 }
 
 $env:PATH = "$MsysBin;" + $env:PATH

@@ -323,6 +323,52 @@ void SetPointsValues::action()
   this->mp_Acquisition->emitPointsValuesChanged(this->m_Ids);
 };
 
+// --------------- CreatePoints ---------------
+CreatePoints::CreatePoints(Acquisition* acq, const QList<int>& ids, btk::PointCollection::Pointer points, QUndoCommand* parent)
+: AcquisitionUndoCommand(parent), m_Ids(ids), m_Points(), mp_BTKPoints(points)
+{
+  this->mp_Acquisition = acq;
+  int num = acq->btkAcquisition()->GetPoints()->GetItemNumber();
+  for (btk::PointCollection::Iterator it = this->mp_BTKPoints->Begin() ; it != this->mp_BTKPoints->End() ; ++it)
+  {
+    Point* p = new Point();
+    p->label = QString::fromStdString((*it)->GetLabel());
+    p->description = QString::fromStdString((*it)->GetDescription());
+    p->type = Point::Marker;
+    p->visible = true;
+    p->trajectoryVisible = false;
+    p->radius = acq->defaultMarkerColor().isValid() ? 6.0 : 6.0;
+    p->color = QColor("#ff9800");
+    p->btkidx = num++;
+    this->m_Points.push_back(p);
+  }
+};
+
+CreatePoints::~CreatePoints()
+{
+  for (int i = 0 ; i < this->m_Points.count() ; ++i)
+    delete this->m_Points[i];
+};
+
+void CreatePoints::undo()
+{
+  for (btk::PointCollection::Iterator it = this->mp_BTKPoints->Begin() ; it != this->mp_BTKPoints->End() ; ++it)
+  {
+    int idx = this->mp_Acquisition->btkAcquisition()->GetPoints()->GetIndexOf(*it);
+    if (idx != -1)
+      this->mp_Acquisition->btkAcquisition()->GetPoints()->RemoveItem(idx);
+  }
+  this->m_Points = this->mp_Acquisition->takePoints(this->m_Ids);
+};
+
+void CreatePoints::redo()
+{
+  for (btk::PointCollection::Iterator it = this->mp_BTKPoints->Begin() ; it != this->mp_BTKPoints->End() ; ++it)
+    this->mp_Acquisition->btkAcquisition()->GetPoints()->InsertItem(*it);
+  this->mp_Acquisition->insertPoints(this->m_Ids, this->m_Points);
+  this->m_Points.clear();
+};
+
 // ----------------------------------------------- //
 //                  ANALOG EDITION                 //
 // ----------------------------------------------- //

@@ -33,6 +33,8 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
  
+#import <AppKit/AppKit.h>
+
 #include "Preferences_mac.h"
 #include "ChartCycleSettingsManager.h"
 #include "ChartCycleSettingDialog.h"
@@ -441,11 +443,15 @@ void Preferences::setVisible(bool visible)
     preferencesFirstDisplay = false;
   }
   this->QWidget::setVisible(visible);
-  // Cocoa code
-  OSWindowRef window = qt_mac_window_for(this);
-  [[window standardWindowButton:NSWindowZoomButton] setEnabled:NO];
-  [window setShowsToolbarButton:NO];
-  [window setShowsResizeIndicator:NO];
+  // Cocoa code (Qt 6 compatible)
+  NSView* view = reinterpret_cast<NSView*>(this->winId());
+  NSWindow* window = view ? [view window] : nil;
+  if (window)
+  {
+    [[window standardWindowButton:NSWindowZoomButton] setEnabled:NO];
+    [window setShowsToolbarButton:NO];
+    [window setShowsResizeIndicator:NO];
+  }
 }
 
 bool Preferences::eventFilter(QObject* obj, QEvent* event)

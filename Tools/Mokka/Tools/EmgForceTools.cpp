@@ -466,8 +466,8 @@ AbstractTool::RunState ForceBalanceReportTool::run(ToolCommands*, ToolsData* con
     return Cancel;
   }
 
-  double fs = acq->pointFrequency() > 0 ? acq->pointFrequency()
-                                        : (acq->analogFrequency() > 0 ? acq->analogFrequency() : 100.0);
+  double fs = acq->analogFrequency() > 0 ? acq->analogFrequency()
+                                         : (acq->pointFrequency() > 0 ? acq->pointFrequency() : 100.0);
   double coordScale = acq->pointUnit(Point::Marker).compare("m", Qt::CaseInsensitive) == 0 ? 1.0 : 0.001;
 
   QDialog dlg(this->parentWidget());

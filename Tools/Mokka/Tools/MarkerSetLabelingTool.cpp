@@ -1,5 +1,6 @@
 #include "MarkerSetLabelingTool.h"
 #include "../Acquisition.h"
+#include "../MarkerSetDockWidget.h"
 #include "../Model.h"
 #include "../UndoCommands.h"
 #include "../MainWindow.h"
@@ -32,7 +33,7 @@ MarkerSetLabelingTool::MarkerSetLabelingTool(QWidget* parent)
 : AbstractTool("MarkerSet & Labeling", parent)
 {}
 
-AbstractTool::RunState MarkerSetLabelingTool::run(ToolCommands* cmds, ToolsData* const data)
+AbstractTool::RunState MarkerSetLabelingTool::run(ToolCommands*, ToolsData* const data)
 {
   Acquisition* acq = data->acquisition();
   if (!acq || !acq->hasPoints())
@@ -41,13 +42,10 @@ AbstractTool::RunState MarkerSetLabelingTool::run(ToolCommands* cmds, ToolsData*
                              tr("Load an acquisition with 3D points first."));
     return Cancel;
   }
-
-  MarkerSetLabelingDialog dlg(acq, data->model(), cmds, this->parentWidget());
-  dlg.exec();
-  if (dlg.hasAppliedChanges())
+  if (data->mainWindow())
   {
-    TOOL_LOG_INFO("MarkerSet / labeling changes applied.");
-    return Success;
+    data->mainWindow()->showMarkerSetDock();
+    return Cancel;
   }
   return Cancel;
 }

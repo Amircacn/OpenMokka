@@ -359,6 +359,7 @@ AbstractTool::RunState BatchPipelineTool::run(ToolCommands*, ToolsData* const)
           if (!w || !w->GetForce()) continue;
           mokka::biomech::ForcePlateInput fp;
           fp.plateIndex = i;
+          fp.samplePerPointFrame = std::max(1, bacq->GetNumberAnalogSamplePerFrame());
           fp.manualContext = "Auto";
           const auto& fv = w->GetForce()->GetValues();
           fp.force = mokka::biomech::TrajectoryMatrix::Zero(fv.rows(), 3);

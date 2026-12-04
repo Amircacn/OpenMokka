@@ -155,7 +155,7 @@ static bool loadFromVskOrMvcXml(const QString& path, MarkerSetDefinition& out, Q
 bool MarkerSetDefinition::loadFromFile(const QString& path, MarkerSetDefinition& out, QString* errorMsg)
 {
   QString ext = QFileInfo(path).suffix().toLower();
-  if (ext == "vsk" || ext == "vst" || ext == "mvc" || ext == "xml")
+  if (ext == "vsk" || ext == "vst" || ext == "mvc" || ext == "xml" || ext == "mars")
     return loadFromVskOrMvcXml(path, out, errorMsg);
 
   QFile f(path);
@@ -342,10 +342,103 @@ QList<MarkerSetDefinition> MarkerSetDefinition::builtinPresets()
     mk("RHEE", "R_Foot", "Right", cRight), mk("RTOE", "R_Foot", "Right", cRight)
   };
   hh.segments = {
-    {"Pelvis", "Pelvis", cPelvis, {"LASI","RASI","SACR"}, {{"LASI","RASI"},{"RASI","SACR"},{"SACR","LASI"}}, {}}
+    {"Pelvis", "Pelvis", cPelvis, {"LASI","RASI","SACR"}, {{"LASI","RASI"},{"RASI","SACR"},{"SACR","LASI"}}, {}},
+    {"L_Leg", "Left leg", cLeft, {"LASI","LKNE","LANK","LHEE","LTOE"}, {{"LASI","LKNE"},{"LKNE","LANK"},{"LANK","LHEE"},{"LHEE","LTOE"},{"LTOE","LANK"}}, {}},
+    {"R_Leg", "Right leg", cRight, {"RASI","RKNE","RANK","RHEE","RTOE"}, {{"RASI","RKNE"},{"RKNE","RANK"},{"RANK","RHEE"},{"RHEE","RTOE"},{"RTOE","RANK"}}, {}}
   };
 
-  return {pigLower, pigFull, cast, hh};
+  // 5. ISB Lower Limb (Wu et al. 2002 Recommendation)
+  MarkerSetDefinition isbLower;
+  isbLower.name = "ISB Lower Limb (Wu et al. 2002)";
+  isbLower.description = "International Society of Biomechanics standardized lower extremity landmarks (Pelvis, Femur, Tibia/Fibula, Calcaneus/Foot).";
+  isbLower.markers = {
+    mk("LASIS", "Pelvis", "Left", cPelvis), mk("RASIS", "Pelvis", "Right", cPelvis),
+    mk("LPSIS", "Pelvis", "Left", cPelvis), mk("RPSIS", "Pelvis", "Right", cPelvis),
+    mk("LGT", "L_Femur", "Left", cLeft), mk("LLE", "L_Femur", "Left", cLeft), mk("LME", "L_Femur", "Left", cLeft),
+    mk("LHF", "L_Tibia", "Left", cLeft), mk("LTT", "L_Tibia", "Left", cLeft), mk("LLM", "L_Tibia", "Left", cLeft), mk("LMM", "L_Tibia", "Left", cLeft),
+    mk("LCA", "L_Foot", "Left", cLeft), mk("LFM1", "L_Foot", "Left", cLeft), mk("LFM2", "L_Foot", "Left", cLeft), mk("LFM5", "L_Foot", "Left", cLeft),
+    mk("RGT", "R_Femur", "Right", cRight), mk("RLE", "R_Femur", "Right", cRight), mk("RME", "R_Femur", "Right", cRight),
+    mk("RHF", "R_Tibia", "Right", cRight), mk("RTT", "R_Tibia", "Right", cRight), mk("RLM", "R_Tibia", "Right", cRight), mk("RMM", "R_Tibia", "Right", cRight),
+    mk("RCA", "R_Foot", "Right", cRight), mk("RFM1", "R_Foot", "Right", cRight), mk("RFM2", "R_Foot", "Right", cRight), mk("RFM5", "R_Foot", "Right", cRight)
+  };
+  isbLower.segments = {
+    {"ISB_Pelvis", "Pelvis", cPelvis, {"LASIS","RASIS","RPSIS","LPSIS"},
+      {{"LASIS","RASIS"},{"RASIS","RPSIS"},{"RPSIS","LPSIS"},{"LPSIS","LASIS"}}, {}},
+    {"ISB_L_Femur", "Left Femur", cLeft, {"LGT","LLE","LME"},
+      {{"LGT","LLE"},{"LGT","LME"},{"LLE","LME"}}, {}},
+    {"ISB_L_Tibia", "Left Tibia/Fibula", cLeft, {"LHF","LTT","LLM","LMM"},
+      {{"LHF","LTT"},{"LHF","LLM"},{"LTT","LMM"},{"LLM","LMM"}}, {}},
+    {"ISB_L_Foot", "Left Calcaneus/Foot", cLeft, {"LCA","LFM1","LFM2","LFM5"},
+      {{"LCA","LFM1"},{"LCA","LFM2"},{"LCA","LFM5"},{"LFM1","LFM5"}}, {}},
+    {"ISB_R_Femur", "Right Femur", cRight, {"RGT","RLE","RME"},
+      {{"RGT","RLE"},{"RGT","RME"},{"RLE","RME"}}, {}},
+    {"ISB_R_Tibia", "Right Tibia/Fibula", cRight, {"RHF","RTT","RLM","RMM"},
+      {{"RHF","RTT"},{"RHF","RLM"},{"RTT","RMM"},{"RLM","RMM"}}, {}},
+    {"ISB_R_Foot", "Right Calcaneus/Foot", cRight, {"RCA","RFM1","RFM2","RFM5"},
+      {{"RCA","RFM1"},{"RCA","RFM2"},{"RCA","RFM5"},{"RFM1","RFM5"}}, {}}
+  };
+
+  // 6. ISB Upper Limb (Wu et al. 2005 Recommendation)
+  MarkerSetDefinition isbUpper;
+  isbUpper.name = "ISB Upper Limb (Wu et al. 2005)";
+  isbUpper.description = "ISB standardized thorax, clavicle, scapula, humerus, forearm & hand landmarks (Wu et al. 2005).";
+  isbUpper.markers = {
+    mk("C7", "Thorax", "Center", cTrunk), mk("T8", "Thorax", "Center", cTrunk),
+    mk("IJ", "Thorax", "Center", cTrunk), mk("PX", "Thorax", "Center", cTrunk),
+    mk("LSC", "L_Shoulder", "Left", cLeft), mk("LAC", "L_Shoulder", "Left", cLeft),
+    mk("LAA", "L_Shoulder", "Left", cLeft), mk("LTS", "L_Shoulder", "Left", cLeft), mk("LAI", "L_Shoulder", "Left", cLeft),
+    mk("LEL", "L_Humerus", "Left", cLeft), mk("LEM", "L_Humerus", "Left", cLeft),
+    mk("LRS", "L_Forearm", "Left", cLeft), mk("LUS", "L_Forearm", "Left", cLeft),
+    mk("LMCP2", "L_Hand", "Left", cLeft), mk("LMCP5", "L_Hand", "Left", cLeft),
+    mk("RSC", "R_Shoulder", "Right", cRight), mk("RAC", "R_Shoulder", "Right", cRight),
+    mk("RAA", "R_Shoulder", "Right", cRight), mk("RTS", "R_Shoulder", "Right", cRight), mk("RAI", "R_Shoulder", "Right", cRight),
+    mk("REL", "R_Humerus", "Right", cRight), mk("REM", "R_Humerus", "Right", cRight),
+    mk("RRS", "R_Forearm", "Right", cRight), mk("RUS", "R_Forearm", "Right", cRight),
+    mk("RMCP2", "R_Hand", "Right", cRight), mk("RMCP5", "R_Hand", "Right", cRight)
+  };
+  isbUpper.segments = {
+    {"ISB_Thorax", "Thorax", cTrunk, {"C7","T8","IJ","PX"},
+      {{"C7","IJ"},{"IJ","PX"},{"PX","T8"},{"T8","C7"}}, {}},
+    {"ISB_L_Scapula", "Left Scapula/Clavicle", cLeft, {"LSC","LAC","LAA","LTS","LAI"},
+      {{"LSC","LAC"},{"LAC","LAA"},{"LAA","LTS"},{"LTS","LAI"},{"LAI","LAA"}}, {}},
+    {"ISB_L_Arm", "Left Humerus & Forearm", cLeft, {"LAC","LEL","LEM","LRS","LUS","LMCP2","LMCP5"},
+      {{"LAC","LEL"},{"LEL","LEM"},{"LEL","LRS"},{"LEM","LUS"},{"LRS","LUS"},{"LRS","LMCP2"},{"LUS","LMCP5"}}, {}},
+    {"ISB_R_Scapula", "Right Scapula/Clavicle", cRight, {"RSC","RAC","RAA","RTS","RAI"},
+      {{"RSC","RAC"},{"RAC","RAA"},{"RAA","RTS"},{"RTS","RAI"},{"RAI","RAA"}}, {}},
+    {"ISB_R_Arm", "Right Humerus & Forearm", cRight, {"RAC","REL","REM","RRS","RUS","RMCP2","RMCP5"},
+      {{"RAC","REL"},{"REL","REM"},{"REL","RRS"},{"REM","RUS"},{"RRS","RUS"},{"RRS","RMCP2"},{"RUS","RMCP5"}}, {}}
+  };
+
+  // 7. OpenSim Gait2392 / Rajagopal Lower Limb + Torso
+  MarkerSetDefinition opensim;
+  opensim.name = "OpenSim Gait2392 / Rajagopal";
+  opensim.description = "OpenSim musculoskeletal simulation marker template (Torso, Pelvis, Thigh/Shank Clusters, Knee/Ankle/Foot).";
+  opensim.markers = {
+    mk("Sternum", "Torso", "Center", cTrunk), mk("C7", "Torso", "Center", cTrunk),
+    mk("L_Acromium", "Torso", "Left", cLeft), mk("R_Acromium", "Torso", "Right", cRight),
+    mk("L.ASIS", "Pelvis", "Left", cPelvis), mk("R.ASIS", "Pelvis", "Right", cPelvis),
+    mk("L.PSIS", "Pelvis", "Left", cPelvis), mk("R.PSIS", "Pelvis", "Right", cPelvis),
+    mk("L.Thigh.Upper", "L_Thigh", "Left", cLeft), mk("L.Thigh.Front", "L_Thigh", "Left", cLeft), mk("L.Thigh.Rear", "L_Thigh", "Left", cLeft),
+    mk("L.Knee.Lat", "L_Thigh", "Left", cLeft), mk("L.Knee.Med", "L_Thigh", "Left", cLeft),
+    mk("L.Shank.Upper", "L_Shank", "Left", cLeft), mk("L.Shank.Front", "L_Shank", "Left", cLeft), mk("L.Shank.Rear", "L_Shank", "Left", cLeft),
+    mk("L.Ankle.Lat", "L_Shank", "Left", cLeft), mk("L.Ankle.Med", "L_Shank", "Left", cLeft),
+    mk("L.Heel", "L_Foot", "Left", cLeft), mk("L.Toe.Tip", "L_Foot", "Left", cLeft), mk("L.MT5", "L_Foot", "Left", cLeft),
+    mk("R.Thigh.Upper", "R_Thigh", "Right", cRight), mk("R.Thigh.Front", "R_Thigh", "Right", cRight), mk("R.Thigh.Rear", "R_Thigh", "Right", cRight),
+    mk("R.Knee.Lat", "R_Thigh", "Right", cRight), mk("R.Knee.Med", "R_Thigh", "Right", cRight),
+    mk("R.Shank.Upper", "R_Shank", "Right", cRight), mk("R.Shank.Front", "R_Shank", "Right", cRight), mk("R.Shank.Rear", "R_Shank", "Right", cRight),
+    mk("R.Ankle.Lat", "R_Shank", "Right", cRight), mk("R.Ankle.Med", "R_Shank", "Right", cRight),
+    mk("R.Heel", "R_Foot", "Right", cRight), mk("R.Toe.Tip", "R_Foot", "Right", cRight), mk("R.MT5", "R_Foot", "Right", cRight)
+  };
+  opensim.segments = {
+    {"OS_Pelvis", "Pelvis", cPelvis, {"L.ASIS","R.ASIS","R.PSIS","L.PSIS"},
+      {{"L.ASIS","R.ASIS"},{"R.ASIS","R.PSIS"},{"R.PSIS","L.PSIS"},{"L.PSIS","L.ASIS"}}, {}},
+    {"OS_L_Leg", "Left Leg", cLeft, {"L.ASIS","L.Knee.Lat","L.Ankle.Lat","L.Heel","L.Toe.Tip"},
+      {{"L.ASIS","L.Knee.Lat"},{"L.Knee.Lat","L.Ankle.Lat"},{"L.Ankle.Lat","L.Heel"},{"L.Heel","L.Toe.Tip"},{"L.Toe.Tip","L.Ankle.Lat"}}, {}},
+    {"OS_R_Leg", "Right Leg", cRight, {"R.ASIS","R.Knee.Lat","R.Ankle.Lat","R.Heel","R.Toe.Tip"},
+      {{"R.ASIS","R.Knee.Lat"},{"R.Knee.Lat","R.Ankle.Lat"},{"R.Ankle.Lat","R.Heel"},{"R.Heel","R.Toe.Tip"},{"R.Toe.Tip","R.Ankle.Lat"}}, {}}
+  };
+
+  return {pigLower, pigFull, isbLower, isbUpper, cast, hh, opensim};
 }
 
 } // namespace mokka::biomech

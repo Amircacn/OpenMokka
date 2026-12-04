@@ -1,73 +1,79 @@
-# MokkaPro (C++17 / Qt6 / VTK9)
+# OpenMokka v0.8.0
 
-**MokkaPro** is a modern, lightweight, portable C++ upgrade to **Mokka 0.6.x + BTK 0.2.1** for 3D motion capture, EMG, force plate / COP balance, and gait cycle post-processing — built directly on the original Mokka/BTK architecture so classic workflows remain fast and intact while eliminating the need for expensive proprietary mocap suites to clean, label, filter, analyze, and export raw `.c3d` files.
+**OpenMokka** is a fast, lightweight, open-source C++ / Qt6 / VTK biomechanics and motion-capture workbench built on top of the **Biomechanical ToolKit (BTK)** and classic **Mokka** (BSD-3-Clause). Designed to take **raw `.c3d` trials** all the way to clean, labeled, gap-filled, filtered, event-annotated, and publication-ready biomechanics datasets without expensive commercial licenses.
 
----
-
-## Key Features Added Over Classic Mokka
-
-### 1. Fixed Top Word-Style Ribbon Toolbar
-- Classic Mokka layout (`Explorer`, 3D/Chart/Video split views, `TimeBar`, and all menu items) preserved.
-- Fixed top `RibbonToolbarWidget` with **6 organized tabs**:
-  - **Home:** Open, Save, Save As, Reload, Undo/Redo, Quick Biomechanics shortcuts, Views
-  - **Markers & Set:** MarkerSet Manager, 3D Segment creation, Virtual Markers, Distance/Angle, ROI & Reframing
-  - **Motion:** Multi-algorithm Gap Inspector & Fill, Trajectory Filter & MAD Despiker, Clean C3D Export
-  - **EMG & Force:** 1-Click EMG Pipeline, Powerline Notch Filter (50/60 Hz), Fast EMG Fatigue & Onset Analysis, Classic Analog tools, Force Plate & COP Balance Report, GRF Butterfly
-  - **Gait & Cycles:** Optional 1-Click Auto Gait Cycle, Dual Gait Event Detection (Force Plate & Marker Kinematic), Spatiotemporal Gait Metrics, 0–100% Cycle CSV Export
-  - **View & Export:** C3D/CSV/Batch Folder Processing, Workspace Layouts, Docks, Metadata, Preferences
-
-### 2. Marker Set Manager & Raw C3D Trajectory Labeling
-- Save/load custom `.mset` (JSON) marker sets or import `.vsk`, `.vst`, `.mvc` definitions.
-- Built-in biomechanical presets: **Plug-in Gait Lower Body (16)**, **Plug-in Gait Full Body (39)**, **CAST / IOR Lower Body (Clusters)**, and **Helen Hayes (15)**.
-- Color-code markers, set virtual flags, auto-build missing 3D stick segments, assign/rename unlabeled (`*` / `Uname*`) trajectories, **Swap 2 markers in a frame range `[f1..f2]`**, **Stitch broken trajectories**, and export clean `.c3d` (all fully Undoable via `Ctrl+Z`).
-
-### 3. Motion Filtering & Multi-Algorithm Gap Filling
-- **Gap Inspector & Fill:** Scans occluded (`residual < 0`) frames per marker and fills with **Linear**, **Cubic Spline**, **PCHIP**, **Pattern (1 donor)**, **Rigid-Body Kabsch SVD (3+ donors)**, or **Auto Smart** (auto-suggests same-segment donor markers).
-- **Trajectory Filtering & Despiking:** Segment-aware around occluded frames — **MAD Outlier Despiker**, **Zero-Lag Butterworth Low-Pass**, and **Savitzky-Golay Polynomial Smoother**.
-
-### 4. Dual Gait Event Detection + Optional 1-Click Auto Gait Cycle
-- **Force Plate Multi-Cycle:** Hysteresis thresholding + minimum stance contact duration + automatic Left/Right foot strike/foot off assignment via COP proximity to foot markers (plus classic BTK manual mapping).
-- **Kinematic Marker-Based (No Force Plate Required):**
-  - **Zeni Position Excursion** (pelvis-relative heel/toe AP extrema)
-  - **O'Connor Foot Velocity Algorithm (FVA)** (vertical/3D heel-toe midpoint velocity crossings)
-- **Optional 1-Click Auto Gait Cycle:** Automatically selects Force Plate or Kinematic detection, inserts events undoably, sets up `0–100%` gait cycles, and computes **Stride/Step Time, Cadence, Stance %, Swing %, Stride/Step Length, and Walking Speed**.
-
-### 5. Fast EMG & Force / Balance Analysis
-- **1-Click Quick EMG Pipeline:** DC removal → 50/60 Hz Notch → Zero-lag Band-Pass → Full-Wave Rectification → Low-Pass or Moving RMS Envelope → optional `%MVC` normalization (`<Channel>_ENV` or in-place).
-- **Fast EMG Analysis:** RMS, iEMG, Peak, FFT Power Spectral Density **Median Frequency (MDF)** & **Mean Frequency (MNF)**, and **TKEO / Baseline+SD Burst Onset/Offset** counts & active %.
-- **Force Plate & Balance COP Report:** Peak Vertical GRF, Impulse, Max Loading Rate, COP Path Length, Mean COP Velocity, ML & AP RMS Sway, and **95% Confidence Ellipse Sway Area**.
-
-### 6. Enhanced Exports & Batch Folder Pipeline
-- **0–100% Cycle-Normalized CSV:** 101-point ensemble **Mean ± SD** for Left/Right cycles across all markers, analogs, EMG envelopes, and GRFs.
-- **Batch Folder Processor:** Automatically processes a folder of raw `.c3d` trials (gap-fill, despike/filter, EMG envelopes, gait events, spatiotemporal CSV, clean `.c3d`).
+- **Author & Maintainer:** Amirhassan Khalouzadeh
+- **GitHub:** [https://github.com/Amircacn](https://github.com/Amircacn)
+- **LinkedIn:** [https://www.linkedin.com/in/amirhassankhalouzadeh/](https://www.linkedin.com/in/amirhassankhalouzadeh/)
+- **Documentation:** [OpenMokka User Manual (PDF)](docs/OpenMokka_User_Manual.pdf) (also bundled inside the app via **Help -> User Manual**)
+- **License:** BSD-3-Clause (`Copyright.txt`)
 
 ---
 
-## Building on Windows (MSYS2 UCRT64)
+## Key Features
 
+### 1. Cortex / Qualisys-Style Non-Modal Motion Editor (`Gap & Frame Range` Dock)
+- Always stays docked beside the live 3D viewport so you can inspect movement while editing.
+- **Manual Frame Range Selection (`Start..End`)**: sync directly from the current playhead (`= Now`) or TimeBar ROI (`ROI -> Range`).
+- **Range Edits (Selected Markers & Selected Frames Only)**:
+  - **Cut Range (Blank)** & **Cut Outside**
+  - **Make Unnamed** (splits selected frames into an anonymous trajectory, fully undoable)
+  - **Despike Range** (MAD outlier removal) & **Smooth 6 Hz Range** (zero-lag Butterworth)
+  - **Copy / Paste Range**
+- **Gap Navigation & Targeted Gap Filling**: Jump with **Next Gap** / **Find Spike**, or fill only the highlighted gap/range using **Linear**, **Natural Cubic Spline**, **Monotone PCHIP**, **Pattern Donor Offset**, **Kabsch Rigid-Body SVD**, or **Auto Smart Fill** with full `Ctrl+Z` / `Ctrl+Y` Undo/Redo.
+
+### 2. Anatomical MarkerSets & 3D Click Labeling (`MarkerSet & Quick-ID` Dock)
+- **7 Built-In Standard MarkerSets**:
+  1. Plug-in Gait (Lower Limb, 16)
+  2. Plug-in Gait (Full Body, 39)
+  3. ISB Lower Limb (Wu et al. 2002, 22)
+  4. ISB Upper Limb (Wu et al. 2005, 21)
+  5. CAST / IOR Lower Body (26)
+  6. Helen Hayes (15)
+  7. OpenSim Gait2392 / Rajagopal (31)
+- **`+ New Marker Set`** workflow: create custom sets, enter comma-separated marker names, assign side colors, enable **Quick ID Mode**, and click unlabeled spheres directly in the 3D viewport for one-click labeling + auto-advance.
+- Segment linking, Swap across frame windows, Stitch 2 trajectories, Auto-Match, and Save/Load `.mset` / `.json` / `.mars` XML.
+
+### 3. EMG, Force Plate Balance & Gait Cycles
+- **Quick EMG Pipeline**: DC removal, 50/60 Hz RBJ Zero-Phase Notch, 20–450 Hz 4th-order zero-lag Butterworth Band-Pass, Full-Wave Rectification, Linear Envelope, and optional `%MVC` normalization.
+- **EMG Fatigue & Onset**: RMS, iEMG, ARV, Radix-2 Hann-window FFT Median/Mean Frequency (**MDF** / **MNF**), and **Teager-Kaiser Energy Operator (TKEO)** burst onset detection.
+- **Force Plate & Balance COP Report**: Peak vertical GRF, vertical impulse, loading rate, COP path length, mean velocity, ML/AP excursion, and **95% confidence sway ellipse area**.
+- **Gait Event Detection & 1-Click Auto Cycle**: Force Plate threshold detection (`20 N` scaled by analog/point sample ratio) + Kinematic **Zeni** & **O'Connor** methods, spatiotemporal metrics, and **0–100% Cycle-Normalized CSV (101-point Mean ± SD)** export.
+
+---
+
+## Downloads (Windows & macOS)
+
+Pre-built binaries for both **Windows (Portable `.zip` & Setup `.exe`)** and **macOS (Apple Silicon `.dmg`)** are built via GitHub Actions on every release tag (`v*`):
+
+1. **Windows 10/11 (x64)**:
+   - Portable: `OpenMokka-0.8.0-win64-portable.zip` (unzip and run `Mokka.exe`)
+   - Installer: `OpenMokka-0.8.0-win64-setup.exe`
+2. **macOS (Apple Silicon arm64)**:
+   - Disk Image: `OpenMokka-0.8.0-macOS-arm64.dmg` (drag `OpenMokka.app` to Applications)
+   - *Note for unsigned community builds*: on first launch Control-click `OpenMokka.app` -> **Open**, or run `xattr -cr /Applications/OpenMokka.app`.
+
+---
+
+## Building from Source
+
+### Windows (MSYS2 UCRT64)
 ```powershell
-# In MSYS2 UCRT64 shell (or PowerShell with C:\msys64\ucrt64\bin in PATH)
-cmake -S . -B build-vtk -G Ninja `
-  -DCMAKE_BUILD_TYPE=Release `
-  -DBTK_USE_VISSUPPORT=ON `
-  -DBTK_USE_VTK=ON `
-  -DBUILD_TOOLS=ON
-
-cmake --build build-vtk --target Mokka MokkaBiomechTests -j 4
+cmake -S . -B build-vtk -G Ninja -DCMAKE_BUILD_TYPE=Release -DBTK_USE_VISSUPPORT=ON -DBTK_USE_VTK=ON -DBUILD_TOOLS=ON
+cmake --build build-vtk --target Mokka MokkaBiomechTests MokkaC3DPipelineTests -j 6
 .\build-vtk\bin\MokkaBiomechTests.exe
+.\build-vtk\bin\MokkaC3DPipelineTests.exe
 ```
 
-## Packaging (Portable ZIP & Windows Installer)
-
-```powershell
-# 1. Build standalone Portable folder & ZIP
-.\packaging\build_portable.ps1 -BuildDir ".\build-vtk" -Version "0.7.0"
-
-# 2. Build Windows Installer (.exe) via Inno Setup 6
-& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMyAppVersion=0.7.0 ".\packaging\MokkaPro.iss"
+### macOS (Homebrew Qt6 + VTK)
+```bash
+brew install cmake ninja qt@6 vtk eigen nlohmann-json dylibbundler
+cmake -S . -B build-mac -G Ninja \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_PREFIX_PATH="$(brew --prefix qt@6);$(brew --prefix vtk)" \
+  -DBTK_USE_VISSUPPORT=ON -DBTK_USE_VTK=ON -DBUILD_TOOLS=ON
+cmake --build build-mac --target Mokka MokkaBiomechTests MokkaC3DPipelineTests -j 4
+./build-mac/bin/MokkaBiomechTests
+./build-mac/bin/MokkaC3DPipelineTests
+./packaging/build_macos_dmg.sh build-mac dist 0.8.0 arm64
 ```
-
----
-
-## Attribution & License
-Built upon **Biomechanical ToolKit (BTK 0.2.1)** and **Mokka** by Arnaud Barré (BSD 3-Clause License).

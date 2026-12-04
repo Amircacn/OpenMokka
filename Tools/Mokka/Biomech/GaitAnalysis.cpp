@@ -193,17 +193,18 @@ Eigen::Vector3d estimateProgressionDirection(const FootMarkerSetInput& fm,
 }
 
 std::string inferSideFromCop(const TrajectoryMatrix& cop,
-                             int midIdx,
+                             int copIdx,
+                             int markerIdx,
                              const FootMarkerSetInput& fm,
                              int vertAxis)
 {
-  if (midIdx < 0 || midIdx >= cop.rows())
+  if (copIdx < 0 || copIdx >= cop.rows())
     return "General";
-  Eigen::Vector3d c = cop.row(midIdx).transpose();
+  Eigen::Vector3d c = cop.row(copIdx).transpose();
   auto dist2D = [&](const TrajectoryMatrix* m) -> double {
-    if (!m || midIdx >= m->rows())
+    if (!m || markerIdx < 0 || markerIdx >= m->rows())
       return 1e18;
-    Eigen::Vector3d p = m->row(midIdx).transpose();
+    Eigen::Vector3d p = m->row(markerIdx).transpose();
     if (!std::isfinite(p(0)))
       return 1e18;
     Eigen::Vector3d d = p - c;
@@ -249,8 +250,12 @@ std::vector<DetectedGaitEvent> detectGaitEventsForcePlate(
     if (n < 4)
       continue;
 
-    int i0 = std::clamp(roiStartFrame - firstFrame, 0, n - 1);
-    int i1 = std::clamp(roiEndFrame - firstFrame, i0, n - 1);
+    const int ratio = std::max(1, plate.samplePerPointFrame);
+    const int minContactSamples = minContactFrames * ratio;
+    const int minGapSamples = minGapFrames * ratio;
+
+    int i0 = std::clamp((roiStartFrame - firstFrame) * ratio, 0, n - 1);
+    int i1 = std::clamp((roiEndFrame - firstFrame + 1) * ratio - 1, i0, n - 1);
 
     // Check sign convention of vertical GRF (some plates report negative vertical reaction)
     double maxPos = 0.0, maxNeg = 0.0;
@@ -266,7 +271,7 @@ std::vector<DetectedGaitEvent> detectGaitEventsForcePlate(
     for (int i = i0; i <= i1; ++i)
       on[i] = ((plate.force(i, vAxis) * sign) >= thresholdN);
 
-    // Close tiny drop-outs shorter than minGapFrames
+    // Close tiny drop-outs shorter than minGapSamples
     int i = i0;
     while (i <= i1)
     {
@@ -276,7 +281,7 @@ std::vector<DetectedGaitEvent> detectGaitEventsForcePlate(
         while (j <= i1 && on[j]) ++j;
         int k = j;
         while (k <= i1 && !on[k]) ++k;
-        if (k <= i1 && (k - j) < minGapFrames)
+        if (k <= i1 && (k - j) < minGapSamples)
         {
           for (int f = j; f < k; ++f) on[f] = true;
           i = j;
@@ -290,7 +295,7 @@ std::vector<DetectedGaitEvent> detectGaitEventsForcePlate(
       }
     }
 
-    // Extract all valid stance intervals >= minContactFrames
+    // Extract all valid stance intervals >= minContactSamples
     i = i0;
     while (i <= i1)
     {
@@ -302,20 +307,22 @@ std::vector<DetectedGaitEvent> detectGaitEventsForcePlate(
       int strikeIdx = i;
       while (i <= i1 && on[i]) ++i;
       int offIdx = i - 1;
-      if ((offIdx - strikeIdx + 1) < minContactFrames)
+      if ((offIdx - strikeIdx + 1) < minContactSamples)
         continue;
 
+      int midCopIdx = (strikeIdx + offIdx) / 2;
+      int midMarkerIdx = midCopIdx / ratio;
       std::string ctx = plate.manualContext;
       if (ctx == "Auto")
-        ctx = inferSideFromCop(plate.position, (strikeIdx + offIdx) / 2, footMarkers, vAxis);
+        ctx = inferSideFromCop(plate.position, midCopIdx, midMarkerIdx, footMarkers, vAxis);
 
-      if (strikeIdx > i0) // Ignore partial contact already active at ROI start? Or include if clean? Include if > i0
+      if (strikeIdx > i0)
       {
         DetectedGaitEvent fs;
         fs.label = "Foot Strike";
         fs.context = ctx;
-        fs.frame = firstFrame + strikeIdx;
-        fs.timeSec = static_cast<double>(fs.frame - 1) / pointFreqHz;
+        fs.frame = firstFrame + strikeIdx / ratio;
+        fs.timeSec = static_cast<double>(fs.frame - firstFrame) / pointFreqHz;
         fs.iconId = 1;
         fs.description = "Force plate #" + std::to_string(plate.plateIndex + 1) + " Foot Strike";
         events.push_back(fs);
@@ -325,8 +332,8 @@ std::vector<DetectedGaitEvent> detectGaitEventsForcePlate(
         DetectedGaitEvent fo;
         fo.label = "Foot Off";
         fo.context = ctx;
-        fo.frame = firstFrame + offIdx;
-        fo.timeSec = static_cast<double>(fo.frame - 1) / pointFreqHz;
+        fo.frame = firstFrame + offIdx / ratio;
+        fo.timeSec = static_cast<double>(fo.frame - firstFrame) / pointFreqHz;
         fo.iconId = 2;
         fo.description = "Force plate #" + std::to_string(plate.plateIndex + 1) + " Foot Off";
         events.push_back(fo);

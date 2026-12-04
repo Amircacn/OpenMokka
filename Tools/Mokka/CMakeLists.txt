@@ -1,7 +1,7 @@
 FIND_PACKAGE(Qt6 REQUIRED COMPONENTS Core Gui Widgets Network Svg)
 
 SET(MOKKA_VERSION_MAJOR 0)
-SET(MOKKA_VERSION_MINOR 7)
+SET(MOKKA_VERSION_MINOR 8)
 SET(MOKKA_VERSION_PATCH 0)
 IF (MOKKA_VERSION_PATCH EQUAL 0)
   SET(MOKKA_VERSION_STRING "${MOKKA_VERSION_MAJOR}.${MOKKA_VERSION_MINOR}")
@@ -31,10 +31,12 @@ SET(Mokka_CPP
   ExportSTLDialog.cpp
   ExportImageSeriesDialog.cpp
   FileInfoDockWidget.cpp
+  GapRangeDockWidget.cpp
   ImportAssistantDialog.cpp
   LoggerWidget.cpp
   LoggerVTKOutput.cpp
   MainWindow.cpp
+  MarkerSetDockWidget.cpp
   Metadata.cpp
   MetadataView.cpp
   Model.cpp
@@ -95,9 +97,11 @@ SET(Mokka_H
   ExportSTLDialog.h
   ExportImageSeriesDialog.h
   FileInfoDockWidget.h
+  GapRangeDockWidget.h
   ImportAssistantDialog.h
   LoggerWidget.h
   MainWindow.h
+  MarkerSetDockWidget.h
   MetadataView.h
   Metadata.h
   Model.h
@@ -189,14 +193,14 @@ IF(WIN32)
 ELSEIF(APPLE)
   SET(GUI MACOSX_BUNDLE)
   SET(MACOSX_BUNDLE_ICON_FILE "Mokka.icns")
-  SET(MACOSX_BUNDLE_INFO_STRING "${MOKKA_VERSION_STRING}, Copyright 2009-2013 Arnaud Barré.")
-  SET(MACOSX_BUNDLE_GUI_IDENTIFIER "org.btk.Mokka")
-  SET(MACOSX_BUNDLE_BUNDLE_NAME "Mokka")
+  SET(MACOSX_BUNDLE_INFO_STRING "OpenMokka ${MOKKA_VERSION_STRING}, Open-Source Biomechanics & Motion Capture Suite (BSD-3-Clause).")
+  SET(MACOSX_BUNDLE_GUI_IDENTIFIER "org.openmokka.OpenMokka")
+  SET(MACOSX_BUNDLE_BUNDLE_NAME "OpenMokka")
   SET(MACOSX_BUNDLE_EXECUTABLE_NAME "Mokka")
   SET(MACOSX_BUNDLE_SHORT_VERSION_STRING "${MOKKA_VERSION_STRING}")
   SET(MACOSX_BUNDLE_LONG_VERSION_STRING "Version ${MOKKA_VERSION_STRING}")
   SET(MACOSX_BUNDLE_BUNDLE_VERSION "1")
-  SET(MACOSX_BUNDLE_COPYRIGHT "© 2009-2013 Arnaud Barré")
+  SET(MACOSX_BUNDLE_COPYRIGHT "OpenMokka Contributors & BTK (BSD-3-Clause)")
   SET(MOKKA_ICON "${CMAKE_CURRENT_SOURCE_DIR}/Resources/${MACOSX_BUNDLE_ICON_FILE}")
   SET_SOURCE_FILES_PROPERTIES("${MOKKA_ICON}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
 ENDIF(WIN32)
@@ -236,6 +240,10 @@ TARGET_LINK_LIBRARIES(Mokka
   Qt6::Svg
 )
 
+IF(APPLE)
+  TARGET_LINK_LIBRARIES(Mokka "-framework Cocoa")
+ENDIF(APPLE)
+
 VTK_MODULE_AUTOINIT(
   TARGETS Mokka
   MODULES
@@ -251,7 +259,7 @@ ADD_EXECUTABLE(MokkaBiomechTests Biomech/test_biomech.cpp)
 TARGET_LINK_LIBRARIES(MokkaBiomechTests PRIVATE MokkaBiomech Qt6::Core Qt6::Gui)
 
 ADD_EXECUTABLE(MokkaC3DPipelineTests Biomech/test_c3d_pipeline.cpp)
-TARGET_LINK_LIBRARIES(MokkaC3DPipelineTests PRIVATE MokkaBiomech BTKIO Qt6::Core Qt6::Gui)
+TARGET_LINK_LIBRARIES(MokkaC3DPipelineTests PRIVATE MokkaBiomech BTKIO BTKBasicFilters Qt6::Core Qt6::Gui)
 
 SET(MOKKA_HELP_DIR "${BTK_EXECUTABLE_PATH}/MokkaHelp")
 IF(APPLE)
@@ -263,6 +271,11 @@ ENDIF(APPLE)
 IF(EXISTS "${BTK_BINARY_DIR}/Documentation/MokkaHelp")
   ADD_CUSTOM_COMMAND(TARGET Mokka PRE_LINK
                      COMMAND ${CMAKE_COMMAND} -E copy_directory "${BTK_BINARY_DIR}/Documentation/MokkaHelp" "${MOKKA_HELP_DIR}")
+ENDIF()
+IF(EXISTS "${BTK_SOURCE_DIR}/docs/OpenMokka_User_Manual.pdf")
+  ADD_CUSTOM_COMMAND(TARGET Mokka PRE_LINK
+                     COMMAND ${CMAKE_COMMAND} -E make_directory "${MOKKA_HELP_DIR}"
+                     COMMAND ${CMAKE_COMMAND} -E copy_if_different "${BTK_SOURCE_DIR}/docs/OpenMokka_User_Manual.pdf" "${MOKKA_HELP_DIR}/OpenMokka_User_Manual.pdf")
 ENDIF()
 
 IF(NOT BTK_INSTALL_NO_RUNTIME)

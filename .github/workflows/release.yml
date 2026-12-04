@@ -1,0 +1,133 @@
+name: OpenMokka Cross-Platform Release (Windows & macOS)
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+env:
+  OPENMOKKA_VERSION: "0.8.0"
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSYS2 UCRT64 Toolchain & Dependencies
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-eigen3
+            mingw-w64-ucrt-x86_64-qt6-base
+            mingw-w64-ucrt-x86_64-qt6-svg
+            mingw-w64-ucrt-x86_64-vtk
+            mingw-w64-ucrt-x86_64-nlohmann-json
+
+      - name: Configure & Build OpenMokka (Windows)
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBTK_USE_VISSUPPORT=ON \
+            -DBTK_USE_VTK=ON \
+            -DBUILD_TOOLS=ON
+          cmake --build build --target Mokka MokkaBiomechTests MokkaC3DPipelineTests -j 4
+
+      - name: Run Biomechanics & C3D Pipeline Tests (Windows)
+        run: |
+          ./build/bin/MokkaBiomechTests.exe
+          ./build/bin/MokkaC3DPipelineTests.exe
+
+      - name: Build Windows Portable Bundle (.zip)
+        shell: pwsh
+        run: |
+          .\packaging\build_portable.ps1 -BuildDir "$PWD\build" -MsysBin "C:\msys64\ucrt64\bin" -OutDir "$PWD\dist" -Version "$env:OPENMOKKA_VERSION"
+
+      - name: Build Windows Installer (.exe)
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          & $iscc "/DMyAppVersion=$env:OPENMOKKA_VERSION" ".\packaging\MokkaPro.iss"
+
+      - name: Upload Windows Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenMokka-win64-packages
+          path: |
+            dist/OpenMokka-*-win64-portable.zip
+            dist/OpenMokka-*-win64-setup.exe
+
+  build-macos:
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Homebrew Dependencies
+        run: |
+          brew update
+          brew install cmake ninja qt@6 vtk eigen nlohmann-json dylibbundler
+
+      - name: Configure & Build OpenMokka (macOS)
+        run: |
+          QT_PREFIX="$(brew --prefix qt@6)"
+          VTK_PREFIX="$(brew --prefix vtk)"
+          cmake -S . -B build-mac -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="${QT_PREFIX};${VTK_PREFIX}" \
+            -DBTK_USE_VISSUPPORT=ON \
+            -DBTK_USE_VTK=ON \
+            -DBUILD_TOOLS=ON
+          cmake --build build-mac --target Mokka MokkaBiomechTests MokkaC3DPipelineTests -j 4
+
+      - name: Run Biomechanics & C3D Pipeline Tests (macOS)
+        run: |
+          ./build-mac/bin/MokkaBiomechTests
+          ./build-mac/bin/MokkaC3DPipelineTests
+
+      - name: Build macOS DMG Bundle (.dmg)
+        run: |
+          chmod +x ./packaging/build_macos_dmg.sh
+          ./packaging/build_macos_dmg.sh build-mac dist "${OPENMOKKA_VERSION}" arm64
+
+      - name: Upload macOS Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenMokka-macOS-arm64-dmg
+          path: dist/OpenMokka-*-macOS-*.dmg
+
+  github-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [ build-windows, build-macos ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download All Platform Packages
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            artifacts/*

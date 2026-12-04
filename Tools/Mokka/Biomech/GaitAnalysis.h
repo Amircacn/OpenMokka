@@ -22,6 +22,7 @@ struct DetectedGaitEvent
 struct ForcePlateInput
 {
   int plateIndex = 0;
+  int samplePerPointFrame = 1;
   TrajectoryMatrix force;    // N x 3
   TrajectoryMatrix position; // N x 3 (PWA / COP in marker coordinate units)
   std::string manualContext; // "Auto", "Left", "Right", "General", or "" (skip)

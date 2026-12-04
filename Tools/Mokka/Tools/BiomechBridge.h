@@ -30,6 +30,7 @@ inline std::vector<biomech::ForcePlateInput> extractForcePlates(Acquisition* acq
 
     biomech::ForcePlateInput fp;
     fp.plateIndex = i;
+    fp.samplePerPointFrame = std::max(1, acq->analogSamplePerPointFrame());
     fp.manualContext = "Auto";
     fp.force = biomech::TrajectoryMatrix::Zero(n, 3);
     fp.position = biomech::TrajectoryMatrix::Zero(n, 3);

@@ -38,6 +38,7 @@ public:
                       QAction* actionReframe,
                       QAction* actionButterfly,
                       QAction* actionNewSegment,
+                      QAction* actionHelp,
                       QWidget* parent = 0);
 
 private:

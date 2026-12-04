@@ -56,6 +56,8 @@ class ChartDialog;
 class AcquisitionTool;
 class ToolsManager;
 class RibbonToolbarWidget;
+class GapRangeDockWidget;
+class MarkerSetDockWidget;
 class ChartCycleSettingsManager;
 
 class QUndoStack;
@@ -76,6 +78,8 @@ public:
   Acquisition* acquisition() const;
   Model* model() const { return this->mp_Model; };
   ChartCycleSettingsManager* chartCycleSettingsManager() const { return this->mp_ChartCycleSettingsManager; };
+  GapRangeDockWidget* gapRangeDock() const { return this->mp_GapRangeDock; };
+  MarkerSetDockWidget* markerSetDock() const { return this->mp_MarkerSetDock; };
   QList<int> explorerSelectedItems(ModelItemTypes type) const;
   void pushUndoCommand(QUndoCommand* cmd) const;
   QUndoStack* undoStack(int i) const;
@@ -220,6 +224,10 @@ public slots:
   void updateDroppedUserLayouts(int newRow, int oldRow);
   void updateUserLayouts(const QList<QVariant>& layouts, int index);
   void playPausePlayback(bool paused);
+  void showGapRangeDock();
+  void showMarkerSetDock();
+  void pushDockAcquisitionCommand(QUndoCommand* cmd);
+  void pushDockVisualCommand(QUndoCommand* cmd);
   // Update
   void checkSoftwareUpdateStartup();
   
@@ -258,6 +266,8 @@ private:
   Preferences* mp_Preferences;
   ToolsManager* mp_ToolsManager;
   RibbonToolbarWidget* mp_RibbonToolbar;
+  GapRangeDockWidget* mp_GapRangeDock;
+  MarkerSetDockWidget* mp_MarkerSetDock;
 #ifdef Q_OS_MAC
   QMenuBar* mp_MacMenuBar;
 #endif

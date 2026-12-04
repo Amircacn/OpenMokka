@@ -62,6 +62,8 @@
 #include "ToolsData.h"
 #include "ToolsManager.h"
 #include "RibbonToolbarWidget.h"
+#include "GapRangeDockWidget.h"
+#include "MarkerSetDockWidget.h"
 
 #include <algorithm>
 #include <btkASCIIFileWriter.h>
@@ -105,6 +107,12 @@ MainWindow::MainWindow(QWidget* parent)
   this->mp_FileInfoDock->move(100,100);
   this->addDockWidget(Qt::RightDockWidgetArea, this->mp_ModelDock); 
   this->mp_ModelDock->setVisible(false);
+  this->mp_GapRangeDock = new GapRangeDockWidget(this);
+  this->mp_MarkerSetDock = new MarkerSetDockWidget(this);
+  this->addDockWidget(Qt::LeftDockWidgetArea, this->mp_GapRangeDock);
+  this->tabifyDockWidget(this->mp_GapRangeDock, this->mp_MarkerSetDock);
+  this->mp_GapRangeDock->setVisible(false);
+  this->mp_MarkerSetDock->setVisible(false);
   this->setupUi(this);
   QAction* actionModelDockView = this->mp_ModelDock->toggleViewAction();
 #ifdef Q_OS_MAC
@@ -119,6 +127,8 @@ MainWindow::MainWindow(QWidget* parent)
   // Menu View
   this->menuView->addAction(actionModelDockView);
   this->menuView->addAction(actionInformationsDockView);
+  this->menuView->addAction(this->mp_GapRangeDock->toggleViewAction());
+  this->menuView->addAction(this->mp_MarkerSetDock->toggleViewAction());
   this->menuView->addAction(this->actionViewMetadata);
   // Menu Settings
   this->menuVisual_Configuration->addAction(this->mp_ModelDock->deselectConfigurationAction());
@@ -270,15 +280,22 @@ MainWindow::MainWindow(QWidget* parent)
   this->multiView->setAcquisition(this->mp_Acquisition);
   this->mp_ModelDock->setAcquisition(this->mp_Acquisition);
   this->mp_FileInfoDock->setAcquisition(this->mp_Acquisition);
+  this->mp_GapRangeDock->setAcquisition(this->mp_Acquisition);
+  this->mp_GapRangeDock->setTimeEventControler(this->timeEventControler);
+  this->mp_MarkerSetDock->setAcquisition(this->mp_Acquisition);
+  this->mp_MarkerSetDock->setTimeEventControler(this->timeEventControler);
   // Setting the model
   this->mp_ModelDock->setModel(this->mp_Model);
   this->multiView->setModel(this->mp_Model);
+  this->mp_GapRangeDock->setModel(this->mp_Model);
+  this->mp_MarkerSetDock->setModel(this->mp_Model);
   // Setting the chart cycle manager
   this->multiView->setChartCycleSettingsManager(this->mp_ChartCycleSettingsManager);
   this->mp_Preferences->setChartCycleSettingsManager(this->mp_ChartCycleSettingsManager);
   
   // Qt UI: Undo/Redo
   this->mp_UndoStack = new QUndoStack(this); // One to command all.
+  this->mp_GapRangeDock->setUndoStack(this->mp_UndoStack);
   this->mp_MarkerConfigurationUndoStack = new QUndoStack(this);
   connect(this->mp_MarkerConfigurationUndoStack, SIGNAL(cleanChanged(bool)), this->mp_ModelDock, SLOT(setConfigurationModified(bool)));
   this->mp_AcquisitionUndoStack = new QUndoStack(this);
@@ -317,6 +334,7 @@ MainWindow::MainWindow(QWidget* parent)
       this->timeEventControler->actionReframeFromOne,
       this->multiView->forceButterflyActivationAction(),
       this->mp_ModelDock->newSegmentAction(),
+      this->actionHelp,
       this);
   this->addToolBar(Qt::TopToolBarArea, this->mp_RibbonToolbar);
   this->menuView->addSeparator();
@@ -417,6 +435,15 @@ MainWindow::MainWindow(QWidget* parent)
   connect(this->mp_ModelDock, SIGNAL(newSegmentsInserted(QList<int>, QList<Segment*>)), this->multiView, SLOT(appendNewSegments(QList<int>, QList<Segment*>)));
   connect(this->mp_ModelDock, SIGNAL(segmentsCleared()), this->multiView, SLOT(clearSegments()));
   connect(this->mp_ModelDock, SIGNAL(markerSelectionChanged(QList<int>)), this->multiView, SLOT(circleSelectedMarkers(QList<int>)));
+  connect(this->mp_ModelDock, SIGNAL(markerSelectionChanged(QList<int>)), this->mp_GapRangeDock, SLOT(setSelectedMarkers(QList<int>)));
+  connect(this->mp_ModelDock, SIGNAL(markerSelectionChanged(QList<int>)), this->mp_MarkerSetDock, SLOT(setSelectedAcquisitionMarkers(QList<int>)));
+  connect(this->multiView, SIGNAL(pickedMarkerChanged(int)), this->mp_MarkerSetDock, SLOT(onMarkerPickedIn3D(int)));
+  connect(this->mp_GapRangeDock, SIGNAL(seekFrameRequested(int)), this->timeEventControler, SLOT(setCurrentFrame(int)));
+  connect(this->mp_GapRangeDock, SIGNAL(focusMarkerRequested(QList<int>)), this->mp_ModelDock, SLOT(selectMarkers(QList<int>)));
+  connect(this->mp_GapRangeDock, SIGNAL(pushAcquisitionUndoCommand(QUndoCommand*)), this, SLOT(pushDockAcquisitionCommand(QUndoCommand*)));
+  connect(this->mp_MarkerSetDock, SIGNAL(pushAcquisitionUndoCommand(QUndoCommand*)), this, SLOT(pushDockAcquisitionCommand(QUndoCommand*)));
+  connect(this->mp_MarkerSetDock, SIGNAL(pushVisualUndoCommand(QUndoCommand*)), this, SLOT(pushDockVisualCommand(QUndoCommand*)));
+  connect(this->mp_MarkerSetDock, SIGNAL(saveCleanC3dRequested()), this, SLOT(saveAsFile()));
   connect(this->mp_ModelDock, SIGNAL(markerHiddenSelectionChanged(QList<int>)), this->multiView, SLOT(updateHiddenMarkers(QList<int>)));
   connect(this->mp_ModelDock, SIGNAL(markerTrajectorySelectionChanged(QList<int>)), this->multiView, SLOT(updateTrackedMarkers(QList<int>)));
   connect(this->mp_ModelDock, SIGNAL(wrenchPositionSelectionChanged(QList<int>)), this->multiView, SLOT(updateTrackedGRFPaths(QList<int>)));
@@ -477,9 +504,9 @@ MainWindow::MainWindow(QWidget* parent)
   this->mp_ModelDock->videoDelaySpinBox->installEventFilter(this);
   
   // Settings
-  QCoreApplication::setOrganizationName("BTK");
-  QCoreApplication::setOrganizationDomain("btk.org");
-  QCoreApplication::setApplicationName("Mokka");
+  QCoreApplication::setOrganizationName("OpenMokka");
+  QCoreApplication::setOrganizationDomain("openmokka.org");
+  QCoreApplication::setApplicationName("OpenMokka");
   this->readSettings();
   this->setCurrentFile("");
   
@@ -663,10 +690,25 @@ void MainWindow::about()
 
 void MainWindow::help()
 {
+  QString appDir = QCoreApplication::applicationDirPath();
 #if defined(Q_OS_MAC)
-  QDesktopServices::openUrl(QUrl("file:///" + QCoreApplication::applicationDirPath() + "/../Resources/MokkaHelp/index.html", QUrl::TolerantMode));
+  QString macPdfPath = appDir + "/../Resources/MokkaHelp/OpenMokka_User_Manual.pdf";
+  if (QFileInfo::exists(macPdfPath))
+  {
+    QDesktopServices::openUrl(QUrl::fromLocalFile(macPdfPath));
+    return;
+  }
+#endif
+  QString pdfPath = appDir + "/MokkaHelp/OpenMokka_User_Manual.pdf";
+  if (QFileInfo::exists(pdfPath))
+  {
+    QDesktopServices::openUrl(QUrl::fromLocalFile(pdfPath));
+    return;
+  }
+#if defined(Q_OS_MAC)
+  QDesktopServices::openUrl(QUrl("file:///" + appDir + "/../Resources/MokkaHelp/index.html", QUrl::TolerantMode));
 #elif defined(Q_OS_WIN)
-  QDesktopServices::openUrl(QUrl("file:///" + QCoreApplication::applicationDirPath() + "/MokkaHelp/index.html", QUrl::TolerantMode));
+  QDesktopServices::openUrl(QUrl("file:///" + appDir + "/MokkaHelp/index.html", QUrl::TolerantMode));
 #elif defined(Q_OS_LINUX)
   QDesktopServices::openUrl(QUrl("file:///" + QString(MOKKA_LINUX_SHARE_PATH) + "/doc/btk/mokka/index.html", QUrl::TolerantMode));
 #endif
@@ -716,7 +758,7 @@ void MainWindow::setCurrentFile(const QString& filename)
       this->m_RecentFiles.pop_back();
   } 
   this->updateRecentFileActions();
-  this->setWindowTitle(tr("%1[*] - %2").arg(shownName).arg(tr("Mokka")));
+  this->setWindowTitle(tr("%1[*] - %2").arg(shownName).arg(tr("OpenMokka")));
 };
 
 void MainWindow::updateRecentFileActions()
@@ -1250,6 +1292,8 @@ void MainWindow::loadAcquisition(bool noOpenError, ProgressWidget* pw)
   this->timeEventControler->load();
   this->mp_MetadataDlg->load(this->mp_Acquisition->btkAcquisition()->GetMetaData());
   this->mp_ModelDock->load();
+  this->mp_GapRangeDock->refreshAll();
+  this->mp_MarkerSetDock->refreshAll();
   if (this->mp_Acquisition->hasPoints() || this->mp_Acquisition->hasAnalogs() || this->mp_Acquisition->hasVideos())
     this->mp_ModelDock->setVisible(true);
   if (this->mp_ModelDock->currentConfigurationIndex() == -1) // No configuration loaded
@@ -2211,6 +2255,34 @@ void MainWindow::reset()
   // Time & Event Controler
   this->timeEventControler->reset();
   this->timeEventControler->setEnabled(false);
+  this->mp_GapRangeDock->refreshAll();
+  this->mp_MarkerSetDock->refreshAll();
+};
+
+void MainWindow::showGapRangeDock()
+{
+  this->mp_GapRangeDock->refreshAll();
+  this->mp_GapRangeDock->setVisible(true);
+  this->mp_GapRangeDock->raise();
+};
+
+void MainWindow::showMarkerSetDock()
+{
+  this->mp_MarkerSetDock->refreshAll();
+  this->mp_MarkerSetDock->setVisible(true);
+  this->mp_MarkerSetDock->raise();
+};
+
+void MainWindow::pushDockAcquisitionCommand(QUndoCommand* cmd)
+{
+  if (!cmd) return;
+  this->mp_UndoStack->push(new MasterUndoCommand(this->mp_AcquisitionUndoStack, cmd));
+};
+
+void MainWindow::pushDockVisualCommand(QUndoCommand* cmd)
+{
+  if (!cmd) return;
+  this->mp_UndoStack->push(new MasterUndoCommand(this->mp_MarkerConfigurationUndoStack, cmd));
 };
 
 void MainWindow::updateSelectedMarkersRadius(double r)

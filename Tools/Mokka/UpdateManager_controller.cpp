@@ -204,20 +204,19 @@ void UpdateController::parseFeedItem(QXmlStreamReader& xmlReader, const QString&
             hash = xmlReader.attributes().value("hash").toString();
             int osRequired = 9999;
 #if defined(Q_OS_MAC)
-            const int osVersion = static_cast<int>(QSysInfo::MacintoshVersion);
+            const int osVersion = 100;
             if (os.compare("mac") == 0)
             {
               if (minver.compare("10.5", Qt::CaseInsensitive) == 0)
-                osRequired = static_cast<int>(QSysInfo::MV_10_5);
+                osRequired = 10;
               else if (minver.compare("10.6", Qt::CaseInsensitive) == 0)
-                osRequired = static_cast<int>(QSysInfo::MV_10_6);
-  #if QT_VERSION >= 0x040800
+                osRequired = 20;
               else if (minver.compare("10.7", Qt::CaseInsensitive) == 0)
-                osRequired = static_cast<int>(QSysInfo::MV_10_7);
-  #elif QT_VERSION >= 0x040803
+                osRequired = 30;
               else if (minver.compare("10.8", Qt::CaseInsensitive) == 0)
-                osRequired = static_cast<int>(QSysInfo::MV_10_8);
-  #endif
+                osRequired = 40;
+              else
+                osRequired = 50;
 #elif defined(Q_OS_WIN)
             const int osVersion = 100;
             if (os.compare("win") == 0)
