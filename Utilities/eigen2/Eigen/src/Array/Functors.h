@@ -262,6 +262,7 @@ template<typename T>
 struct ei_functor_traits<std::not_equal_to<T> >
 { enum { Cost = 1, PacketAccess = false }; };
 
+#if (__cplusplus < 201703L)
 template<typename T>
 struct ei_functor_traits<std::binder2nd<T> >
 { enum { Cost = ei_functor_traits<T>::Cost, PacketAccess = false }; };
@@ -277,6 +278,7 @@ struct ei_functor_traits<std::unary_negate<T> >
 template<typename T>
 struct ei_functor_traits<std::binary_negate<T> >
 { enum { Cost = 1 + ei_functor_traits<T>::Cost, PacketAccess = false }; };
+#endif
 
 #ifdef EIGEN_STDEXT_SUPPORT
 
