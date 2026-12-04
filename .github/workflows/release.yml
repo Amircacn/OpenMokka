@@ -50,11 +50,13 @@ jobs:
         run: |
           ./build/bin/MokkaBiomechTests.exe
           ./build/bin/MokkaC3DPipelineTests.exe
+          echo "MSYS_BIN=$(cygpath -w /ucrt64/bin)" >> "$GITHUB_ENV"
 
       - name: Build Windows Portable Bundle (.zip)
         shell: pwsh
         run: |
-          .\packaging\build_portable.ps1 -BuildDir "$PWD\build" -MsysBin "C:\msys64\ucrt64\bin" -OutDir "$PWD\dist" -Version "$env:OPENMOKKA_VERSION"
+          $msysBin = if ($env:MSYS_BIN) { $env:MSYS_BIN } else { "C:\msys64\ucrt64\bin" }
+          .\packaging\build_portable.ps1 -BuildDir "$PWD\build" -MsysBin $msysBin -OutDir "$PWD\dist" -Version "$env:OPENMOKKA_VERSION"
 
       - name: Build Windows Installer (.exe)
         shell: pwsh
