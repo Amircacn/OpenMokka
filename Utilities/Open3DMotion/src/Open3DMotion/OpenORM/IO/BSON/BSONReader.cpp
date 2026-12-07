@@ -129,7 +129,7 @@ namespace Open3DMotion
 		{
 			case 0x01:	// double (float64)
 			{
-				std::auto_ptr<TreeFloat64> f( new TreeFloat64 );
+				std::unique_ptr<TreeFloat64> f( new TreeFloat64 );
 				ReadBinary(&f->Value(), 8);
 				return f.release();
 			}
@@ -138,14 +138,14 @@ namespace Open3DMotion
 			case 0x0D:	// javascript code
 			case 0x0E:	// symbol (deprecated)
 			{
-				std::auto_ptr<TreeString> s( new TreeString );
+				std::unique_ptr<TreeString> s( new TreeString );
 				ReadString(s->Value());
 				return s.release();
 			}
 
 			case 0x03:	// compound document
 			{
-				std::auto_ptr<TreeCompound> c( new TreeCompound );
+				std::unique_ptr<TreeCompound> c( new TreeCompound );
 				ReadDocument(*c);
 				return c.release();
 			}
@@ -175,7 +175,7 @@ namespace Open3DMotion
 
 			case 0x10:	// Int32
 			{
-				std::auto_ptr<TreeInt32> n( new TreeInt32 );
+				std::unique_ptr<TreeInt32> n( new TreeInt32 );
 				ReadBinary(&n->Value(), 4);
 				return n.release();
 			}

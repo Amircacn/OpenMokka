@@ -64,18 +64,18 @@ namespace Open3DMotion
 			throw MotionFileException(MotionFileException::formaterror, result.description());
 		}
 
-		std::auto_ptr<XMLReadingMachine> reader;
+		std::unique_ptr<XMLReadingMachine> reader;
 		if (xmove_options.LegacyCompoundNames)
 		{
 			// Support legacy version of format in which 
 			// elements of time sequence and event groups structures have assumed types
 			// and some naming conventions are different
-			reader = std::auto_ptr<XMLReadingMachine>( new XMLReadingMachineLegacy );
+			reader = std::unique_ptr<XMLReadingMachine>( new XMLReadingMachineLegacy );
 		}
 		else
 		{
 			// Standard XML reader
-			reader = std::auto_ptr<XMLReadingMachine>( new XMLReadingMachine );
+			reader = std::unique_ptr<XMLReadingMachine>( new XMLReadingMachine );
 		}
 
 		// find xmove node
@@ -121,29 +121,29 @@ namespace Open3DMotion
 		descriptor.LibraryVersion = context.LibraryVersion;
 
 		// choose format based on options
-		std::auto_ptr<XMLWritingMachine> writer;
+		std::unique_ptr<XMLWritingMachine> writer;
 		if (xmove_options.LegacyCompoundNames)
 		{
 			descriptor.FormatID = "CODAmotion_xmove";
-			writer = std::auto_ptr<XMLWritingMachine>(new XMLWritingMachineLegacy(os));
+			writer = std::unique_ptr<XMLWritingMachine>(new XMLWritingMachineLegacy(os));
 		}
 		else
 		{
 			descriptor.FormatID = "CODAmotion_xmove2";
-			writer = std::auto_ptr<XMLWritingMachine>(new XMLWritingMachine(os));
+			writer = std::unique_ptr<XMLWritingMachine>(new XMLWritingMachine(os));
 		}
 
 		// compound object for trial
 		const TreeCompound* trial_object = TreeValueCast<TreeCompound> ( contents );
 
 		// optionally convert 64-bit floats to 32-bit
-		std::auto_ptr<TreeCompound> contents_copy;
+		std::unique_ptr<TreeCompound> contents_copy;
 		if (xmove_options.ConvertBinaryFloat32)
 		{
 			if (trial_object)
 			{
 				// copy it
-				contents_copy = std::auto_ptr<TreeCompound>( trial_object->NewBlank() );
+				contents_copy = std::unique_ptr<TreeCompound>( trial_object->NewBlank() );
 				contents_copy->CopyFrom( contents );
 
 				// set pointers to copy
@@ -167,7 +167,7 @@ namespace Open3DMotion
 		os << "<" << xmove_tag << ">\n";
 
 		// format descriptor
-		std::auto_ptr<TreeValue> descriptor_tree( descriptor.ToTree() );
+		std::unique_ptr<TreeValue> descriptor_tree( descriptor.ToTree() );
 		writer->WriteValue("FileFormat", descriptor_tree.get() );
 
 		// all elements of trial, optionally excluding Calc section
