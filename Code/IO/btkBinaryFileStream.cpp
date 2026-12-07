@@ -747,12 +747,12 @@ namespace btk
     char byteptr[4] = {0};
     this->mp_Stream->read(byteptr, 4);
 #if PROCESSOR_TYPE == 3 /* IEEE_BigEndian */
-    char foo[4] = {byteptr[1] - 1 * (byteptr[1] == 0 ? 0 : 1), byteptr[0], byteptr[3], byteptr[2]};
+    char foo[4] = {static_cast<char>(byteptr[1] - 1 * (byteptr[1] == 0 ? 0 : 1)), byteptr[0], byteptr[3], byteptr[2]};
     return *reinterpret_cast<float const*>(foo);
 #elif PROCESSOR_TYPE == 2 /* VAX_LittleEndian */
     return *reinterpret_cast<float const*>(byteptr);
 #else
-    char foo[4] = {byteptr[2], byteptr[3], byteptr[0], byteptr[1] - 1 * (byteptr[1] == 0 ? 0 : 1)};
+    char foo[4] = {byteptr[2], byteptr[3], byteptr[0], static_cast<char>(byteptr[1] - 1 * (byteptr[1] == 0 ? 0 : 1))};
     return *reinterpret_cast<float const*>(foo);
 #endif
   };
@@ -765,12 +765,12 @@ namespace btk
     char byteptr[8] = {0};
     this->mp_Stream->read(byteptr, 8);
 #if PROCESSOR_TYPE == 3 /* IEEE_BigEndian */
-    char foo[8] = {byteptr[1] - 1 * (byteptr[1] == 0 ? 0 : 1), byteptr[0], byteptr[3], byteptr[2], byteptr[5], byteptr[4], byteptr[7], byteptr[6]};
+    char foo[8] = {static_cast<char>(byteptr[1] - 1 * (byteptr[1] == 0 ? 0 : 1)), byteptr[0], byteptr[3], byteptr[2], byteptr[5], byteptr[4], byteptr[7], byteptr[6]};
     return *reinterpret_cast<double const*>(foo);
 #elif PROCESSOR_TYPE == 2 /* VAX_LittleEndian */
     return *reinterpret_cast<double const*>(byteptr);
 #else
-    char foo[8] = {byteptr[6], byteptr[7], byteptr[4], byteptr[5], byteptr[2], byteptr[3], byteptr[0], byteptr[1] - 1 * (byteptr[1] == 0 ? 0 : 1)};
+    char foo[8] = {byteptr[6], byteptr[7], byteptr[4], byteptr[5], byteptr[2], byteptr[3], byteptr[0], static_cast<char>(byteptr[1] - 1 * (byteptr[1] == 0 ? 0 : 1))};
     return *reinterpret_cast<double const*>(foo);
 #endif
   };
@@ -853,12 +853,12 @@ namespace btk
     char byteptr[4] = {0};
     memcpy(&byteptr, &f, sizeof(byteptr));
 #if PROCESSOR_TYPE == 3 /* IEEE_BigEndian */
-    char foo[4] = {byteptr[1], byteptr[0] + 1 * (byteptr[0] == 0 ? 0 : 1),  byteptr[3], byteptr[2]};
+    char foo[4] = {byteptr[1], static_cast<char>(byteptr[0] + 1 * (byteptr[0] == 0 ? 0 : 1)),  byteptr[3], byteptr[2]};
     this->mp_Stream->write(foo, 4);
 #elif PROCESSOR_TYPE == 2 /* VAX_LittleEndian */
     this->mp_Stream->write(byteptr, 4);
 #else
-    char foo[4] = {byteptr[2], byteptr[3] + 1 * (byteptr[3] == 0 ? 0 : 1), byteptr[0], byteptr[1]};
+    char foo[4] = {byteptr[2], static_cast<char>(byteptr[3] + 1 * (byteptr[3] == 0 ? 0 : 1)), byteptr[0], byteptr[1]};
     this->mp_Stream->write(foo, 4);
 #endif
     return 4;

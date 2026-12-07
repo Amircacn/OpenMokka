@@ -130,6 +130,9 @@ IF (NOT HAVE_BOOST_MEMORY_HPP AND NOT HAVE_BOOST_TR1_MEMORY_HPP)
 ENDIF (NOT HAVE_BOOST_MEMORY_HPP AND NOT HAVE_BOOST_TR1_MEMORY_HPP)
 
 INCLUDE(${BTK_CMAKE_MODULE_PATH}/btkExtraCompilerFlags.cmake)
+IF(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  ADD_COMPILE_OPTIONS(-Wno-c++11-narrowing)
+ENDIF()
 # The entire BTK tree should use the same include path
 # Create the list of include directories needed for BTK header files.
 INCLUDE(${BTK_CMAKE_MODULE_PATH}/btkIncludeDirectories.cmake)
