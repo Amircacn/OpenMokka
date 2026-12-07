@@ -81,7 +81,7 @@ TimeEventBarWidget::TimeEventBarWidget(QWidget* parent)
 #ifdef Q_OS_MAC
   QFont f = this->font();
   f.setPointSize(10); this->setFont(f);
-  this->m_Fm = f;
+  this->m_Fm = QFontMetrics(f);
 #endif
   this->m_Mode = None;
   this->m_MovingEventIndex = -1;
