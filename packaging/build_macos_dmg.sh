@@ -211,17 +211,38 @@ PY
 install_name_tool -add_rpath "@executable_path/../Frameworks" "${APP_DIR}/Contents/MacOS/OpenMokka" 2>/dev/null || true
 install_name_tool -add_rpath "@executable_path/../libs" "${APP_DIR}/Contents/MacOS/OpenMokka" 2>/dev/null || true
 
-# 5. Clean extended attributes and sign inside-out cleanly (no --deep signing glitches)
+# 5. Clean extended attributes and sign inside-out cleanly (all Mach-O dylibs/binaries first, then frameworks, then .app)
 echo "==> Signing OpenMokka.app inside-out..."
 xattr -cr "${APP_DIR}"
+chmod -R u+w "${APP_DIR}"
 
-find "${APP_DIR}/Contents/libs" -type f -name "*.dylib" -print0 | xargs -0 -I{} codesign --force --sign - "{}"
-if [[ -d "${APP_DIR}/Contents/PlugIns" ]]; then
-  find "${APP_DIR}/Contents/PlugIns" -type f -name "*.dylib" -print0 | xargs -0 -I{} codesign --force --sign - "{}"
-fi
+APP_DIR="${APP_DIR}" python3 - <<'PY'
+import os, subprocess
+
+app_dir = os.environ["APP_DIR"]
+contents = os.path.join(app_dir, "Contents")
+main_bin = os.path.realpath(os.path.join(contents, "MacOS", "OpenMokka"))
+
+machos = []
+for root, _, files in os.walk(contents):
+    for f in files:
+        p = os.path.join(root, f)
+        if os.path.islink(p) or not os.path.isfile(p):
+            continue
+        if os.path.realpath(p) == main_bin:
+            continue
+        out = subprocess.check_output(["file", "-b", p], text=True)
+        if "Mach-O" in out:
+            machos.append(p)
+
+print(f"Signing {len(machos)} nested Mach-O binaries/dylibs...")
+for p in machos:
+    subprocess.check_call(["codesign", "--force", "--sign", "-", p])
+PY
+
 if [[ -d "${APP_DIR}/Contents/Frameworks" ]]; then
-  find "${APP_DIR}/Contents/Frameworks" -type f -perm +111 -print0 | xargs -0 -I{} codesign --force --sign - "{}"
-  find "${APP_DIR}/Contents/Frameworks" -maxdepth 1 -name "*.framework" -print0 | xargs -0 -I{} codesign --force --sign - "{}"
+  find "${APP_DIR}/Contents/Frameworks" -maxdepth 1 -name "*.framework" -print0 \
+    | xargs -0 -I{} codesign --force --sign - "{}"
 fi
 
 codesign --force --sign - "${APP_DIR}/Contents/MacOS/OpenMokka"
