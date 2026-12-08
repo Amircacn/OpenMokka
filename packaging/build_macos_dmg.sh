@@ -65,17 +65,9 @@ echo "==> Running macdeployqt..."
 rm -f "${APP_DIR}/Contents/PlugIns/imageformats/libqpdf.dylib"
 rm -f "${APP_DIR}/Contents/PlugIns/platforminputcontexts/libqtvirtualkeyboardplugin.dylib"
 
-# 2. Bundle VTK & transitive non-system Homebrew dylibs directly into Contents/Frameworks (avoids duplicate libs vs macdeployqt)
-if command -v dylibbundler >/dev/null 2>&1; then
-  echo "==> Running dylibbundler into Contents/Frameworks/..."
-  dylibbundler -od -b \
-    -x "${APP_DIR}/Contents/MacOS/OpenMokka" \
-    -d "${APP_DIR}/Contents/Frameworks/" \
-    -p "@executable_path/../Frameworks/"
-fi
-
-# 3. Close every remaining /opt/homebrew, /usr/local, and @rpath dylib/framework reference across the entire bundle
-echo "==> Closing transitive dylib & framework graph..."
+# 2. Close every remaining /opt/homebrew, /usr/local, @rpath, and @executable_path/../Frameworks dependency across the entire bundle
+# NOTE: Do NOT run dylibbundler with -d Contents/Frameworks/ because dylibbundler erases the existing Frameworks directory created by macdeployqt!
+echo "==> Closing & verifying transitive dylib & framework graph..."
 APP_DIR="${APP_DIR}" QT_LIB="${QT_PREFIX}/lib" VTK_LIB="${VTK_PREFIX}/lib" HB_PREFIX="${HB_PREFIX}" python3 - <<'PY'
 import glob
 import os
@@ -141,14 +133,47 @@ while changed and iters < 15:
             if dep.startswith("/System/") or dep.startswith("/usr/lib/"):
                 continue
             if dep.startswith("@executable_path/../Frameworks/"):
+                rel = dep[len("@executable_path/../Frameworks/"):]
+                expected = os.path.join(fw_dir, rel)
+                if not os.path.exists(expected):
+                    if ".framework/" in rel:
+                        fw_name = rel.split(".framework/")[0] + ".framework"
+                        dest_fw = os.path.join(fw_dir, fw_name)
+                        src_fw = None
+                        for d in search_lib_dirs:
+                            cand = os.path.join(d, fw_name)
+                            if os.path.exists(cand):
+                                src_fw = cand
+                                break
+                        if not src_fw:
+                            raise RuntimeError(f"Missing framework {fw_name} referenced by {bin_path}")
+                        subprocess.check_call(["ditto", src_fw, dest_fw])
+                        print(f"Restored framework {fw_name} -> Contents/Frameworks/")
+                        changed = True
+                    else:
+                        base = os.path.basename(rel)
+                        target_lib = os.path.join(fw_dir, base)
+                        src = find_dylib(base)
+                        if not src or not os.path.exists(src):
+                            raise RuntimeError(f"Missing dylib {base} ({dep}) referenced by {bin_path}")
+                        shutil.copy2(src, target_lib)
+                        os.chmod(target_lib, 0o755)
+                        subprocess.check_call(["install_name_tool", "-id", f"@executable_path/../Frameworks/{base}", target_lib])
+                        print(f"Bundled missing {base} -> Contents/Frameworks/")
+                        changed = True
                 continue
             # Check @rpath/QtX.framework/Versions/A/QtX
             if dep.startswith("@rpath/") and ".framework/" in dep:
                 fw_name = dep[len("@rpath/"):].split(".framework/")[0] + ".framework"
                 dest_fw = os.path.join(fw_dir, fw_name)
                 if not os.path.exists(dest_fw):
-                    src_fw = os.path.join(os.environ["QT_LIB"], fw_name)
-                    if os.path.exists(src_fw):
+                    src_fw = None
+                    for d in search_lib_dirs:
+                        cand = os.path.join(d, fw_name)
+                        if os.path.exists(cand):
+                            src_fw = cand
+                            break
+                    if src_fw:
                         subprocess.check_call(["ditto", src_fw, dest_fw])
                         print(f"Copied missing framework {fw_name}")
                         changed = True
@@ -191,17 +216,25 @@ while changed and iters < 15:
                 subprocess.check_call(["install_name_tool", "-change", dep, f"@executable_path/../Frameworks/{base}", bin_path])
                 changed = True
 
-# Verify NO Homebrew or /usr/local paths remain anywhere in OpenMokka.app
+# Verify NO Homebrew, /usr/local, or missing @executable_path/@rpath paths remain anywhere in OpenMokka.app
 leaks = []
 for bin_path in list_bundle_machos():
     for dep in otool_deps(bin_path):
         if dep.startswith("/opt/homebrew/") or dep.startswith("/usr/local/"):
             leaks.append((bin_path, dep))
+        elif dep.startswith("@executable_path/../Frameworks/"):
+            rel = dep[len("@executable_path/../Frameworks/"):]
+            if not os.path.exists(os.path.join(fw_dir, rel)):
+                leaks.append((bin_path, f"MISSING {dep}"))
+        elif dep.startswith("@rpath/"):
+            rel = dep[len("@rpath/"):]
+            if not os.path.exists(os.path.join(fw_dir, rel)):
+                leaks.append((bin_path, f"MISSING {dep}"))
 if leaks:
     for b, d in leaks:
-        print(f"ERROR LEAK: {b} -> {d}")
+        print(f"ERROR LEAK/MISSING: {b} -> {d}")
     raise SystemExit(1)
-print("Verified 0 external Homebrew/usr/local dependencies across all bundle binaries.")
+print("Verified 0 external or missing dependencies across all bundle binaries.")
 PY
 
 # 4. Ensure rpath points to Frameworks
