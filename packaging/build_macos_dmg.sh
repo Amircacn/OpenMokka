@@ -65,14 +65,13 @@ echo "==> Running macdeployqt..."
 rm -f "${APP_DIR}/Contents/PlugIns/imageformats/libqpdf.dylib"
 rm -f "${APP_DIR}/Contents/PlugIns/platforminputcontexts/libqtvirtualkeyboardplugin.dylib"
 
-# 2. Bundle VTK & transitive non-system Homebrew dylibs
-mkdir -p "${APP_DIR}/Contents/libs"
+# 2. Bundle VTK & transitive non-system Homebrew dylibs directly into Contents/Frameworks (avoids duplicate libs vs macdeployqt)
 if command -v dylibbundler >/dev/null 2>&1; then
-  echo "==> Running dylibbundler on OpenMokka..."
+  echo "==> Running dylibbundler into Contents/Frameworks/..."
   dylibbundler -od -b \
     -x "${APP_DIR}/Contents/MacOS/OpenMokka" \
-    -d "${APP_DIR}/Contents/libs/" \
-    -p "@executable_path/../libs/"
+    -d "${APP_DIR}/Contents/Frameworks/" \
+    -p "@executable_path/../Frameworks/"
 fi
 
 # 3. Close every remaining /opt/homebrew, /usr/local, and @rpath dylib/framework reference across the entire bundle
@@ -85,9 +84,7 @@ import subprocess
 
 app_dir = os.environ["APP_DIR"]
 contents = os.path.join(app_dir, "Contents")
-libs_dir = os.path.join(contents, "libs")
 fw_dir = os.path.join(contents, "Frameworks")
-os.makedirs(libs_dir, exist_ok=True)
 os.makedirs(fw_dir, exist_ok=True)
 
 search_lib_dirs = [
@@ -143,7 +140,7 @@ while changed and iters < 15:
         for dep in otool_deps(bin_path):
             if dep.startswith("/System/") or dep.startswith("/usr/lib/"):
                 continue
-            if dep.startswith("@executable_path/../libs/"):
+            if dep.startswith("@executable_path/../Frameworks/"):
                 continue
             # Check @rpath/QtX.framework/Versions/A/QtX
             if dep.startswith("@rpath/") and ".framework/" in dep:
@@ -163,35 +160,35 @@ while changed and iters < 15:
                 if os.path.exists(local_target):
                     continue
                 base = os.path.basename(dep)
-                target_lib = os.path.join(libs_dir, base)
+                target_lib = os.path.join(fw_dir, base)
                 if not os.path.exists(target_lib):
                     src = find_dylib(base)
                     if not src or not os.path.exists(src):
                         raise RuntimeError(f"Unresolved @loader_path dependency {dep} needed by {bin_path}")
                     shutil.copy2(src, target_lib)
                     os.chmod(target_lib, 0o755)
-                    subprocess.check_call(["install_name_tool", "-id", f"@executable_path/../libs/{base}", target_lib])
-                    print(f"Bundled {base} -> Contents/libs/")
+                    subprocess.check_call(["install_name_tool", "-id", f"@executable_path/../Frameworks/{base}", target_lib])
+                    print(f"Bundled {base} -> Contents/Frameworks/")
                     changed = True
                 subprocess.check_call(["chmod", "u+w", bin_path])
-                subprocess.check_call(["install_name_tool", "-change", dep, f"@executable_path/../libs/{base}", bin_path])
+                subprocess.check_call(["install_name_tool", "-change", dep, f"@executable_path/../Frameworks/{base}", bin_path])
                 changed = True
                 continue
             # Handle /opt/homebrew/*, /usr/local/*, or @rpath/lib*.dylib
             if dep.startswith("/opt/homebrew/") or dep.startswith("/usr/local/") or dep.startswith("@rpath/"):
                 base = os.path.basename(dep)
-                target_lib = os.path.join(libs_dir, base)
+                target_lib = os.path.join(fw_dir, base)
                 if not os.path.exists(target_lib):
                     src = os.path.realpath(dep) if os.path.exists(dep) else find_dylib(base)
                     if not src or not os.path.exists(src):
                         raise RuntimeError(f"Unresolved dependency {dep} needed by {bin_path}")
                     shutil.copy2(src, target_lib)
                     os.chmod(target_lib, 0o755)
-                    subprocess.check_call(["install_name_tool", "-id", f"@executable_path/../libs/{base}", target_lib])
-                    print(f"Bundled {base} -> Contents/libs/")
+                    subprocess.check_call(["install_name_tool", "-id", f"@executable_path/../Frameworks/{base}", target_lib])
+                    print(f"Bundled {base} -> Contents/Frameworks/")
                     changed = True
                 subprocess.check_call(["chmod", "u+w", bin_path])
-                subprocess.check_call(["install_name_tool", "-change", dep, f"@executable_path/../libs/{base}", bin_path])
+                subprocess.check_call(["install_name_tool", "-change", dep, f"@executable_path/../Frameworks/{base}", bin_path])
                 changed = True
 
 # Verify NO Homebrew or /usr/local paths remain anywhere in OpenMokka.app
@@ -207,9 +204,8 @@ if leaks:
 print("Verified 0 external Homebrew/usr/local dependencies across all bundle binaries.")
 PY
 
-# 4. Ensure rpath points to both Frameworks and libs
+# 4. Ensure rpath points to Frameworks
 install_name_tool -add_rpath "@executable_path/../Frameworks" "${APP_DIR}/Contents/MacOS/OpenMokka" 2>/dev/null || true
-install_name_tool -add_rpath "@executable_path/../libs" "${APP_DIR}/Contents/MacOS/OpenMokka" 2>/dev/null || true
 
 # 5. Strip all old signatures/CodeSignature dirs, then sign inside-out cleanly
 echo "==> Signing OpenMokka.app inside-out..."
@@ -262,8 +258,8 @@ codesign --verify --deep --strict --verbose=2 "${APP_DIR}"
 echo "==> Runtime verification (--version)..."
 VER_OUT="$("${APP_DIR}/Contents/MacOS/OpenMokka" --version 2>&1 || true)"
 echo "${VER_OUT}"
-if [[ "${VER_OUT}" != *"0.8.0"* ]]; then
-  echo "ERROR: OpenMokka --version failed to load or report version 0.8.0!" >&2
+if [[ "${VER_OUT}" != *"Motion Kinematic"* ]] || [[ "${VER_OUT}" == *"implemented in both"* ]]; then
+  echo "ERROR: OpenMokka --version failed check or detected duplicate ObjC classes!" >&2
   exit 1
 fi
 
@@ -284,7 +280,7 @@ trap 'hdiutil detach "${MNT_DIR}" -quiet || true; rm -rf "${STAGE_DIR}" "${MNT_D
 codesign --verify --deep --strict --verbose=2 "${MNT_DIR}/OpenMokka.app"
 DMG_VER="$("${MNT_DIR}/OpenMokka.app/Contents/MacOS/OpenMokka" --version 2>&1 || true)"
 echo "${DMG_VER}"
-if [[ "${DMG_VER}" != *"0.8.0"* ]]; then
+if [[ "${DMG_VER}" != *"Motion Kinematic"* ]] || [[ "${DMG_VER}" == *"implemented in both"* ]]; then
   echo "ERROR: Mounted DMG OpenMokka.app failed runtime check!" >&2
   exit 1
 fi
