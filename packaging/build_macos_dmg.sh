@@ -103,13 +103,18 @@ def is_macho(path):
     return "Mach-O" in out
 
 def otool_deps(path):
+    """Return ONLY LC_LOAD_DYLIB dependency names (never LC_ID_DYLIB self-id)."""
     out = subprocess.check_output(["otool", "-L", path], text=True)
+    id_out = subprocess.check_output(["otool", "-D", path], text=True).splitlines()
+    self_id = id_out[1].strip() if len(id_out) >= 2 else ""
     deps = []
     for line in out.splitlines()[1:]:
         line = line.strip()
         if not line:
             continue
         dep = line.split(" (compatibility version", 1)[0].strip()
+        if self_id and dep == self_id:
+            continue
         deps.append(dep)
     return deps
 
@@ -130,7 +135,9 @@ def list_bundle_machos():
     return res
 
 changed = True
-while changed:
+iters = 0
+while changed and iters < 15:
+    iters += 1
     changed = False
     for bin_path in list_bundle_machos():
         for dep in otool_deps(bin_path):
