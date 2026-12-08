@@ -211,44 +211,52 @@ PY
 install_name_tool -add_rpath "@executable_path/../Frameworks" "${APP_DIR}/Contents/MacOS/OpenMokka" 2>/dev/null || true
 install_name_tool -add_rpath "@executable_path/../libs" "${APP_DIR}/Contents/MacOS/OpenMokka" 2>/dev/null || true
 
-# 5. Clean extended attributes and sign inside-out cleanly (all Mach-O dylibs/binaries first, then frameworks, then .app)
+# 5. Strip all old signatures/CodeSignature dirs, then sign inside-out cleanly
 echo "==> Signing OpenMokka.app inside-out..."
 xattr -cr "${APP_DIR}"
 chmod -R u+w "${APP_DIR}"
+find "${APP_DIR}" -name "_CodeSignature" -exec rm -rf {} +
 
 APP_DIR="${APP_DIR}" python3 - <<'PY'
 import os, subprocess
 
 app_dir = os.environ["APP_DIR"]
 contents = os.path.join(app_dir, "Contents")
-main_bin = os.path.realpath(os.path.join(contents, "MacOS", "OpenMokka"))
 
 machos = []
+dylibs = []
 for root, _, files in os.walk(contents):
     for f in files:
         p = os.path.join(root, f)
         if os.path.islink(p) or not os.path.isfile(p):
             continue
-        if os.path.realpath(p) == main_bin:
-            continue
         out = subprocess.check_output(["file", "-b", p], text=True)
         if "Mach-O" in out:
             machos.append(p)
+            if p.endswith(".dylib"):
+                dylibs.append(p)
 
-print(f"Signing {len(machos)} nested Mach-O binaries/dylibs...")
+print(f"Removing existing signatures from {len(machos)} Mach-O files...")
 for p in machos:
+    subprocess.run(["codesign", "--remove-signature", p], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+print(f"Ad-hoc signing {len(dylibs)} dylibs...")
+for p in dylibs:
     subprocess.check_call(["codesign", "--force", "--sign", "-", p])
 PY
 
 if [[ -d "${APP_DIR}/Contents/Frameworks" ]]; then
-  find "${APP_DIR}/Contents/Frameworks" -maxdepth 1 -name "*.framework" -print0 \
-    | xargs -0 -I{} codesign --force --sign - "{}"
+  for fw in "${APP_DIR}/Contents/Frameworks/"*.framework; do
+    [[ -e "${fw}" ]] || continue
+    codesign --force --sign - "${fw}"
+  done
 fi
 
-codesign --force --sign - "${APP_DIR}/Contents/MacOS/OpenMokka"
 codesign --force --sign - "${APP_DIR}"
 
 echo "==> Verifying strict bundle signature..."
+plutil -lint "${APP_DIR}/Contents/Info.plist"
+codesign -d -r- "${APP_DIR}" 2>&1 || true
 codesign --verify --deep --strict --verbose=2 "${APP_DIR}"
 
 echo "==> Runtime verification (--version)..."
